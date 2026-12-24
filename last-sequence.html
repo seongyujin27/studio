@@ -1572,7 +1572,7 @@ function romcomDVD(d,i,n){
  // Masthead and a small letter illustration. Never occupies body space.
  label(d.date+'  /  NO. '+d.scene,80,46,18,'bold '+gothic,wine,'left',1,700)
  c.save();c.textAlign='left';c.textBaseline='middle';c.fillStyle=wine
- c.font='italic 110px Roman, Georgia, serif';c.fillText('Romantic',77,132,700);c.fillText('Comedy!',77,230,700);c.restore()
+ c.font='italic 110px Roman, Georgia, serif';c.fillText('Romantic',77,132,700);c.fillText('Comedy!',205,230,570);c.restore()
  // Asymmetric pearl-paper correspondence; photo if supplied, otherwise unread letter.
  at(972,149,.115,()=>{
   c.save();c.shadowColor='#612b3d38';c.shadowBlur=18;c.shadowOffsetY=8
@@ -1696,14 +1696,11 @@ function weddingRings(x,y,sc){
  },sc)
 }
 function dvdBubbles(entries,offset,lh){
+ // 말풍선 대신 이름과 대사 사이에 가는 금빛 선 하나
  for(let i=0;i<entries.length;){
   const e=entries[i];if(!e.who){i++;continue}
-  let j=i+1,maxW=e.w
-  while(j<entries.length&&entries[j].who===e.who&&!entries[j].first){maxW=Math.max(maxW,entries[j].w);j++}
-  let x=e.x-15,y=e.y+offset-lh/2+3,t=(j-i)*lh-6,w=Math.min(1128-x,Math.max(108,maxW+30))
-  let color=e.who===1?'#f9e1e5':'#eee5f1',border=e.who===1?'#e8bac5':'#d9c8e2'
-  roundBox(x,y,w,t,13,color,border,1.1)
-  path('M'+(x+1)+' '+(e.y+offset-7)+' L'+(x-10)+' '+(e.y+offset)+' L'+(x+1)+' '+(e.y+offset+7),border,1.2,color)
+  let j=i+1;while(j<entries.length&&entries[j].who===e.who&&!entries[j].first)j++
+  const y=e.y+offset,b=entries[j-1].y+offset;line(e.x-20,y-15,e.x-20,b+15,'#c39a6c99',1.5)
   i=j
  }
 }
