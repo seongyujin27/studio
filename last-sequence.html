@@ -948,10 +948,8 @@ function wxHeadline(temp,title,y,col,sub){
 }
 function forecastGeometry(height){
  if(isBulletin())return bulletinGeometry(height)
- const detail=$('newsData').checked
- const header=286
- const inset=$('wxHourly').checked?210:105
- return {header,body:header+(detail?58:14),foot:height-inset,inset}
+ const detail=$('newsData').checked,hourly=$('wxHourly').checked
+ return {header:205,body:220,foot:height-(hourly?(detail?236:210):(detail?144:118))}
 }
 function wxContained(x,y,w,t){
  const scale=Math.min(w/photo.width,t/photo.height)*Number($('wxZoom').value)/100
@@ -999,38 +997,42 @@ function skyPortraitPhoto(p){
  }
  c.drawImage(pic,1200-w-12,portrait?5:28)
 }
+// An editorial forecast written around the scene, not a giant temperature dashboard.
+function forecastFooter(data,i,n,p,skyMode){
+ const [temp,feels,humidity,rain,hour]=conditions(weather),g=forecastGeometry(h),a=skyMode?skies[weather].type[0]:p.deep
+ const dark=skyMode&&skies[weather].dark
+ if(skyMode&&$('wxHourly').checked){
+  for(let j=0;j<6;j++){let x=130+j*187;label(String((hour+j)%24).padStart(2,'0')+'시',x,g.foot+20,17,gothic,a);wxIcon(skies[weather].icons[j],x,g.foot+49,.50,dark);label((temp+skies[weather].deltas[j])+'°',x,g.foot+78,20,gothic,a)}
+ }
+ const more=$('newsData').checked
+ const noteY=h-(more?100:74)
+ line(88,noteY-24,1134,noteY-24,a+'34',1.4)
+ label(p.note,88,noteY,23,'bold '+gothic,a,'left',0,880)
+ label(temp+'°C',1134,noteY,29,'bold '+gothic,a,'right',0,145)
+ if(more)label('체감 '+feels+'°  ·  습도 '+humidity+'%  ·  강수 '+rain+'%  ·  SYNC '+($('sync').value||'99.6')+'%',88,h-64,17,gothic,a,'left',.1,1040)
+ label(data.credit||'Last Sequence',88,h-29,18,'Italic',a,'left',.2,650)
+ label('제'+data.scene+'호'+(n>1?'  ·  '+(i+1)+'/'+n:''),1134,h-29,17,gothic,a,'right',.3,300)
+}
 function forecast(data,i,n){
  if(isBulletin())return bulletin(data,i,n)
- const p=skies[weather],g=forecastGeometry(h),color=p.type[0],white='#fffdfb'
- const [temp,feels,humidity,rain,hour]=conditions(weather)
- atmosphere(p)
- // A luminous continuous wash preserves the atmosphere and protects reading contrast.
- const paper=p.dark?p.sky[0]:'#fffdfc'
- const gl=c.createLinearGradient(0,0,0,h)
- gl.addColorStop(0,p.sky[0]+'55');gl.addColorStop(175/h,p.sky[0]+'0c')
- gl.addColorStop(275/h,paper+'dc');gl.addColorStop(400/h,paper+'f5')
- gl.addColorStop(.84,paper+'ed');gl.addColorStop(1,paper+'8f')
- rect(0,0,1200,h,gl)
- // Header title remains part of the sky, no card or horizontal separator.
- at(85,98,0,()=>oval(0,0,1,1,null,0,grad(0,0,1,[[0,p.sky[0]+'aa'],[.55,p.sky[0]+'58'],[1,p.sky[0]+'00']])),680,330)
- if(photo)skyPortraitPhoto(p)
+ const p=skies[weather],q=currentNews(),g=forecastGeometry(h),col=p.type[0],dark=p.dark
+ // Soft sky color only at the extremities. An opaque central reading field.
+ const base=dark?p.sky[0]:'#fffdfd',sk=c.createLinearGradient(0,0,0,h)
+ ;[[0,dark?p.sky[0]:q.wash],[Math.min(.14,190/h),dark?p.sky[1]:q.paper],[Math.min(.29,325/h),base],[.57,base],[.79,base],[1,dark?p.sky[0]:q.wash]].forEach(([t,v])=>sk.addColorStop(t,v))
+ rect(0,0,1200,h,sk)
+ const cover=c.createLinearGradient(0,0,0,h)
+ ;[[0,base+'45'],[Math.min(.16,222/h),base+'c9'],[Math.min(.30,360/h),base],[.75,base],[1,base+'ad']].forEach(([t,v])=>cover.addColorStop(t,v))
+ rect(0,0,1200,h,cover)
+ // Airy clouds or photograph blend in behind the right corner of the weather header.
+ if(photo){c.save();c.translate(535,0);c.scale(.55,.55);skyPortraitPhoto(p);c.restore()}
  else{
-  c.save();c.globalAlpha=.95;wxIcon(p.icons[0],1004,140,4.1);c.restore()
-  star(892,63,14,'#fff8e7');star(1129,228,17,'#fffdf8')
+  c.save();c.globalAlpha=.82;wxIcon(p.icons[0],1034,104,2.6,!!dark);c.restore()
+  rect(760,0,440,220,grad(1035,108,235,[[0,p.sky[2]+'35'],[1,p.sky[2]+'00']]))
  }
- label('Last Sequence',88,54,27,'Italic',white,'left',0,370)
- label(data.date+'  ·  '+data.spec,88,94,19,gothic,white,'left',.4,480)
- wxHeadline(temp,news[weather].title,176,white,white)
- // Tiny editorial logo at the edge of the art; further atmosphere extends through the text.
- label('Love Forecast',1120,272,46,'Script',p.dark?'#fff5f7':color,'right',0,410)
- if($('newsData').checked)label('체감 '+feels+'°   ·   습도 '+humidity+'%   ·   강수 '+rain+'%   ·   SYNC '+($('sync').value||'99.6')+'%',88,282,19,gothic,color,'left',0,1040)
- if($('wxHourly').checked){
-  // Optional compact strip, no individual boxes.
-  for(let j=0;j<6;j++){let x=133+186*j;label(String((hour+j)%24).padStart(2,'0')+'시',x,g.foot+24,19,gothic,color);wxIcon(p.icons[j],x,g.foot+61,.64,!!p.dark);label((temp+p.deltas[j])+'°',x,g.foot+99,22,'Arial',color)}
- }
- label(data.credit,88,h-55,25,'Italic',color,'left',0,550)
- label('SC. '+data.scene+(n>1?'  ·  '+(i+1)+'/'+n:''),1136,h-55,20,'Arial',color,'right',0,500)
- grain(.012)
+ label('롬팔 일기예보',88,46,24,'bold '+gothic,col,'left',.1,690)
+ label(data.date+'  ·  '+data.spec,88,83,18,gothic,col,'left',.3,720)
+ label(q.title,88,158,53,'bold '+gothic,col,'left',-.8,740)
+ forecastFooter(data,i,n,q,true)
 }
 
 </script><script>const collections={
@@ -1226,7 +1228,7 @@ function limited(d,i,n){
 let wxPoster='bulletin',posterNotes={}
 function currentNews(){const base=news[weather];return {...base,...(posterNotes[weather]||{})}}
 function isBulletin(){return kind===4&&wxPoster==='bulletin'}
-function bulletinGeometry(height){return {body:$('newsData').checked?308:284,foot:height-112}}
+function bulletinGeometry(height){return {body:220,foot:height-($('newsData').checked?144:118)}}
 function newsImageShape(ctx,id,w,t){
  const x=w*.64,y=t*.33,r=Math.min(w,t)*.43
  ctx.fillStyle='#141414';ctx.strokeStyle='#141414';ctx.lineCap='round'
@@ -1272,41 +1274,18 @@ function halftone(p){
  halftoneCache={key,image:output};c.drawImage(output,x0,y0)
 }
 function bulletin(data,i,n){
- const p=currentNews(),[temp,feels,humidity,rain,hour]=conditions(weather),g=bulletinGeometry(h),a=p.accent,d=p.deep
+ const p=currentNews(),a=p.accent,d=p.deep
  rect(0,0,1200,h,'#fffdfd')
- // A very pale weather-map paper field, continuous behind the excerpt.
- const tint=c.createLinearGradient(0,0,0,Math.min(700,h*.42))
- tint.addColorStop(0,p.paper);tint.addColorStop(.47,p.paper+'85');tint.addColorStop(1,'#fffdfd00')
- rect(0,0,1200,Math.min(700,h*.42),tint)
- // Isobar arcs accompany the halftone instead of putting it in a separate panel.
- c.save();c.globalAlpha=.18
- for(let j=0;j<4;j++)oval(1185,130,290+j*38,195+j*32,a,1.4)
- c.restore()
- halftone(p)
- // A long instrument scale, with actual selected temperature as the colored marker.
- const lo=Math.min(-10,Math.floor(Number(temp)/10)*10),hi=Math.max(40,Math.ceil(Number(temp)/10)*10)
- const y0=45,y1=g.foot-25,dy=y1-y0
- rect(15,y0,5,dy,a+'25')
- const marker=y1-(Math.max(lo,Math.min(hi,Number(temp)))-lo)/(hi-lo)*dy
- const tube=c.createLinearGradient(0,marker,0,y1);tube.addColorStop(0,a);tube.addColorStop(1,a+'40')
- rect(15,marker,5,y1-marker,tube)
- for(let k=lo;k<=hi;k+=2){
-  const y=y1-(k-lo)/(hi-lo)*dy,major=k%10===0
-  line(25,y,major?45:36,y,major?a+'90':a+'45',major?1.7:1)
-  if(major)label(String(k),50,y,14,'Arial',d+'a8','left',0,32)
- }
- oval(17.5,marker,7,7,null,0,a);oval(17.5,marker,2.3,2.3,null,0,'#fff')
- // Masthead and oversized temperature, kept out of the prose column.
- label('롬팔 일기예보',88,60,24,'bold '+gothic,d,'left',-.5,250)
- label(data.date+'  /  '+data.spec,88,100,19,gothic,d+'b8','left',.3,480)
- wxHeadline(temp,p.title,184,d,d)
- if($('newsData').checked)label('체감 '+feels+'°   ·   습도 '+humidity+'%   ·   강수 '+rain+'%   ·   SYNC '+($('sync').value||'99.6')+'%',88,250,19,gothic,d+'c8','left',0,1040)
- // Footer is an airy typographic weather forecast, not a boxed content panel.
- label(data.credit,88,g.foot+11,21,'Italic',d,'left',0,690)
- label('제'+data.scene+'호'+(n>1?'  ·  '+(i+1)+'/'+n:''),1136,g.foot+11,20,gothic,d,'right',.3,300)
- const stripe=c.createLinearGradient(0,h-65,1200,h-65);stripe.addColorStop(0,d);stripe.addColorStop(1,a)
- rect(0,h-65,1200,65,stripe)
- star(88,h-32,9,'#fff');label(p.note,110,h-32,26,'bold '+gothic,'#fff','left',-.25,1020)
+ const tint=c.createLinearGradient(0,0,0,380)
+ ;[[0,p.wash+'80'],[.39,p.paper+'c0'],[1,'#fffdfd00']].forEach(([t,v])=>tint.addColorStop(t,v))
+ rect(0,0,1200,380,tint)
+ rect(0,0,1200,h,grad(1200,h-12,440,[[0,p.wash+'43'],[1,p.wash+'00']]))
+ // Small halftone print with the existing image controls, contained above the prose.
+ c.save();c.translate(825,0);c.scale(.43,.43);c.translate(-490,0);halftone(p);c.restore()
+ label('롬팔 일기예보',88,46,24,'bold '+gothic,d,'left',.1,690)
+ label(data.date+'  ·  '+data.spec,88,83,18,gothic,d,'left',.3,720)
+ label(p.title,88,158,53,'bold '+gothic,d,'left',-.8,740)
+ forecastFooter(data,i,n,p,false)
 }
 
 </script><script>const rainRosePalette={type:['#413542','#914461','#596b90'],mark:'#ead6e6',accent:'#985873',fine:'#b7a7c2'}
@@ -1531,60 +1510,64 @@ function rcTitleTrim(){
  star(e+24,y+50,9,'#fff5e9');star(30,y-44,9,'#fff5e9');if(a<790)star(a+26,54,10,'#fff5e9');star(e+168,y-8,8,'#fff5e9')
 }
 function romcomDVD(d,i,n){
- const red='#cf1642',cherry='#a90d36',milk='#fffbf7',ink='#382229',foot=h-98
- // One continuous red-to-milk-to-red field: both ends meet in a bright reading area.
+ const ink='#49202e',wine='#922741',rose='#cf718b',paper='#fffaf7',foot=h-98
+ // Printed romantic stationery, not a toy-like heart or cinema graphic.
  const wash=c.createLinearGradient(0,0,0,h)
- for(const [y,col] of [[0,'#b90d38'],[112,'#cb1845'],[185,'#d92b52'],[235,'#e65a79'],[289,'#f3a2b3'],[342,'#fbe0e5'],[462,'#fff6f3'],[h*.48,milk],[h*.60,milk],[h-390,'#fff6f3'],[h-230,'#ffe3e7'],[h-165,'#f8c3cf'],[h-113,'#ed94aa'],[h-67,'#dd4e70'],[h,'#bd103b']].sort((a,b)=>a[0]-b[0]))wash.addColorStop(y/h,col)
+ ;[[0,'#f4c5cf'],[.10,'#f9dfe1'],[.245,'#fff7f2'],[.5,paper],[.72,paper],[.89,'#f8e3e4'],[1,'#eeb4c4']].forEach(([t,v])=>wash.addColorStop(t,v))
  rect(0,0,1200,h,wash)
- // Side lighting gently spills in on both ends, rather than separate header/footer panels.
- rect(0,0,1200,h,grad(1180,286,520,[[0,'#e9517028'],[.55,'#fac6d018'],[1,'#fac6d000']]))
- rect(0,0,1200,h,grad(35,h-180,520,[[0,'#df3e6a26'],[.65,'#fbcbd818'],[1,'#fbcbd800']]))
- // Heart ripples and a soft monogram: diffuse, large-scale, and safely behind the text.
- at(1000,Math.max(550,foot*.59),-.24,()=>{
-  c.save()
-  for(let j=0;j<5;j++){
-   const scale=2.25+j*.65
-   at(0,0,0,()=>{
-    const g=c.createLinearGradient(-105,-105,105,100)
-    g.addColorStop(0,'rgba(217,27,71,'+(.18-j*.025)+')')
-    g.addColorStop(.58,'rgba(228,64,100,'+(.085-j*.01)+')')
-    g.addColorStop(1,'#e7406400')
-    c.strokeStyle=g;c.lineWidth=1.55;c.stroke(rcHeartPath())
-   },scale)
-  }
-  c.restore()
- })
- at(817,Math.max(600,foot*.66),-.15,()=>{
-  c.save();c.globalAlpha=.105;c.font='142px Script, cursive';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ab174f'
-  c.fillText('Seongyujin',-64,-63,650)
-  c.fillText('Leejunhee',34,71,585)
-  c.restore()
- })
- // Slim, continuous print border; no perforations or cinema motifs.
- c.save()
- const rail=c.createLinearGradient(0,0,0,h)
- rail.addColorStop(0,'#a70d34');rail.addColorStop(.3,'#e77a9420');rail.addColorStop(.5,'#e77a9440');rail.addColorStop(.7,'#e77a9420');rail.addColorStop(1,'#a70d34')
- c.strokeStyle=rail;c.lineWidth=2;c.strokeRect(19,19,1162,h-38);c.restore()
- for(let y=330;y<foot;y+=18)for(let x=41;x<1170;x+=18){
-  let a=Math.max(0,1-Math.min(x,1200-x)/132)
-  if(a>0)oval(x,y+.5,1+a*1.2,1+a*1.2,null,0,'rgba(209,25,67,'+(.04+a*.13)+')')
+ rect(0,0,1200,h,grad(1190,20,580,[[0,'#a12e4c70'],[.48,'#d77e9a30'],[1,'#d77e9a00']]))
+ rect(0,0,1200,h,grad(25,h-8,520,[[0,'#b6365940'],[.5,'#e7a4ba30'],[1,'#e7a4ba00']]))
+ // Long satin folds, edge-confined and translucent. The reading area stays open.
+ function ribbon(x,y,angle,s){
+  at(x,y,angle,()=>{
+   const silk=c.createLinearGradient(-130,-20,120,20)
+   ;[[0,'#6c1839a0'],[.18,'#b74465ba'],[.37,'#e6a2b5c0'],[.48,'#fff0f0d0'],[.57,'#dd839dc0'],[.78,'#a62b4cba'],[1,'#6c183960']].forEach(([t,v])=>silk.addColorStop(t,v))
+   c.save();c.shadowBlur=13;c.shadowColor='#6a193637';c.shadowOffsetY=4
+   path('M-115 -186C-49 -116 126 -121 125 -40C124 31 -43 8 -43 64C-43 113 85 131 128 177L87 208C32 159 -103 126 -104 64C-106 -22 69 -14 65 -42C60 -78 -104 -88 -153 -151Z','',0,silk);c.restore()
+   path('M-125 -168C-72 -103 93 -111 94 -41C95 20 -74 0 -74 64C-74 120 51 144 108 191','#fff0f083',2)
+  },s)
  }
- // Milk-white blockbuster typography and a single signature script accent.
- label(d.date+'  /  NO. '+d.scene,1122,34,17,'bold '+gothic,'#fff2e9','right',.8,368)
- c.save();c.textAlign='left';c.textBaseline='middle'
- c.font='italic bold 112px Georgia, serif';c.fillStyle='#fffaf5';at(76,108,0,()=>c.fillText('Romantic',0,0,660),1.18,1)
- at(76,215,0,()=>c.fillText('Comedy!',0,0,665),1.18,1)
- c.restore()
- rcTitleTrim()
- dvdPhoto(846,55,282,234)
- star(846,81,12,'#fff5e9');star(1122,241,11,'#fff4ed')
- // The copy is separated from the masthead, with its own room below the prose.
+ ribbon(1192,84,-.43,1.22);ribbon(13,h-33,2.55,.86)
+ // Fine ink frame dissolves into paper on the long sides.
+ c.save();const border=c.createLinearGradient(0,0,0,h)
+ ;[[0,'#a9607270'],[.31,'#b5748915'],[.66,'#b5748915'],[1,'#a9607270']].forEach(([t,v])=>border.addColorStop(t,v))
+ c.strokeStyle=border;c.lineWidth=1.6;c.strokeRect(22,22,1156,h-44);c.restore()
+ // Masthead and a small letter illustration. Never occupies body space.
+ label(d.date+'  /  NO. '+d.scene,80,46,18,'bold '+gothic,wine,'left',1,700)
+ c.save();c.textAlign='left';c.textBaseline='middle';c.fillStyle=wine
+ c.font='italic 110px Roman, Georgia, serif';c.fillText('Romantic',77,132,700);c.fillText('Comedy!',77,230,700);c.restore()
+ // Asymmetric pearl-paper correspondence; photo if supplied, otherwise unread letter.
+ at(972,149,.115,()=>{
+  c.save();c.shadowColor='#612b3d38';c.shadowBlur=18;c.shadowOffsetY=8
+  roundBox(-142,-92,270,204,4,'#c8788e');c.restore()
+  at(-16,-11,-.19,()=>{
+   c.save();c.shadowColor='#6a334b36';c.shadowBlur=14;c.shadowOffsetY=6;roundBox(-124,-98,248,196,4,'#fff8f3');c.restore()
+   c.save();c.beginPath();c.rect(-112,-86,224,172);c.clip()
+   if(photo)drawPhoto(-112,-86,224,172)
+   else{
+    rect(-112,-86,224,172,'#fff2ec')
+    for(let k=0;k<9;k++)line(-92,-60+k*16,90,-60+k*16,'#bd889920',1.2)
+    label('Seongyujin',-9,-23,37,'Script','#a34964','center',0,188)
+    label('Leejunhee',13,28,39,'Script','#a34964','center',0,185)
+   }
+   c.restore();c.strokeStyle='#b26b7a50';c.lineWidth=1;c.strokeRect(-117,-91,234,182)
+  })
+  // A small wax seal, intentionally restrained.
+  const seal=c.createRadialGradient(62,65,3,78,78,43)
+  ;[[0,'#ed9bac'],[.44,'#ba4c6d'],[.85,'#8d274b'],[1,'#c6758d']].forEach(([t,v])=>seal.addColorStop(t,v))
+  c.save();c.shadowColor='#82253f45';c.shadowBlur=7;c.shadowOffsetY=3;oval(76,79,35,32,null,0,seal);c.restore()
+  oval(76,79,25,24,'#f5c3ce99',1.3);heart(76,78,.77,'#f7c8d4d9')
+ })
+ // Faint handwriting follows the lower-right margin, never a content divider.
+ at(846,Math.max(550,foot*.69),-.14,()=>{
+  c.globalAlpha=.082;c.font='132px Script, cursive';c.textAlign='center';c.textBaseline='middle';c.fillStyle=wine
+  c.fillText('Seongyujin',-52,-55,610);c.fillText('Leejunhee',37,68,570)
+ })
  const customCredit=d.credit.trim()&&d.credit.trim().toUpperCase()!=='ROMANTIC COMEDY'
- label('Love never goes as planned.',78,h-(customCredit?90:50),27,'Italic',customCredit?'#6c1330':'#fffaf5','left',.2,710)
- if(customCredit)label(d.credit,78,h-45,27,'Italic','#fffaf5','left',.3,620)
- label(d.spec||'LOVE',1122,h-51,22,'bold '+gothic,'#fffaf5','right',.6,240)
- label(String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0'),1122,h-27,15,'bold '+gothic,'#fff6f3','right',1,200)
-
+ label('Love never goes as planned.',80,h-(customCredit?80:50),27,'Italic',ink,'left',.1,770)
+ if(customCredit)label(d.credit,80,h-38,22,'Italic',wine,'left',.2,650)
+ label(d.spec||'LOVE',1120,h-51,20,'bold '+gothic,wine,'right',.8,235)
+ if(n>1)label(String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0'),1120,h-27,14,gothic,wine,'right',.5,150)
 }
 function dvdBubbles(entries,offset,lh){
  for(let i=0;i<entries.length;){
@@ -1592,7 +1575,7 @@ function dvdBubbles(entries,offset,lh){
   let j=i+1,maxW=e.w
   while(j<entries.length&&entries[j].who===e.who&&!entries[j].first){maxW=Math.max(maxW,entries[j].w);j++}
   let x=e.x-15,y=e.y+offset-lh/2+3,t=(j-i)*lh-6,w=Math.min(1128-x,Math.max(108,maxW+30))
-  let color=e.who===1?'#ffe2e6':'#f6e6ed',border=e.who===1?'#eab5c2':'#dfbdcf'
+  let color=e.who===1?'#f9e1e5':'#eee5f1',border=e.who===1?'#e8bac5':'#d9c8e2'
   roundBox(x,y,w,t,13,color,border,1.1)
   path('M'+(x+1)+' '+(e.y+offset-7)+' L'+(x-10)+' '+(e.y+offset)+' L'+(x+1)+' '+(e.y+offset+7),border,1.2,color)
   i=j
@@ -1715,6 +1698,14 @@ function schoolDVD(d,i,n){
   label(d.date+'  EP.'+d.scene,0,145,24,'bold '+gothic,'#1f4b92','center',.8,250)
  })
  schoolTape(950,98,-.05,132,'#ffe14d')
+ // The original pastel speech-bubble stickers remain in the open sky beside the polaroid.
+ schoolTalk(755,82,-.17,'smile')
+ schoolTalk(792,168,.12,'pencil')
+ schoolTalk(761,328,-.13,'phone')
+ schoolTalk(1143,336,.14,'heart')
+ star(695,358,13,'#ffffff');star(1110,63,16,'#ffffff')
+ // Side marginal doodles only, so the paragraph area stays untouched.
+ for(const [x,y,r,col] of [[23,493,10,'#f7ce56'],[1176,570,9,'#8acde9'],[23,foot-72,10,'#f2a3ca'],[1176,foot-88,9,'#ffe17b']])glitterStar(x,y,r,col,'#ffffff')
  // 명찰
  const who=k=>({'신드롬':'성유진','오팔':'이준희'}[speakerName(k)]||speakerName(k))
  nameTag(70,foot-2,-.045,who(1));nameTag(228,foot+6,.035,who(2))
