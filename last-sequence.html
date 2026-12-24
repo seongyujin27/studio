@@ -199,8 +199,8 @@ body.dvd #stage{background-color:#f5d7e0}body.school #stage{background-color:#dc
 <div class="wxformats" role="group" aria-label="그림 배치"><button id="formatSide" data-format="side"><i class="sideFormat"></i>사진</button><button id="formatPortrait" data-format="portrait"><i class="portraitFormat"></i>세로컷</button><button id="formatWide" data-format="wide"><i class="wideFormat"></i>와이드</button><button id="formatSticker" data-format="sticker"><i class="stickerFormat"></i>누끼</button></div>
 <input id="wxImageLayout" type="hidden" value="side">
 <div class="row" id="wxFitRow"><label for="wxFit">이미지 맞춤</label><select id="wxFit"><option value="cover">채우기</option><option value="contain">전체 보기</option></select></div>
-<div class="row"><label for="wxZoom">크기</label><input type="range" id="wxZoom" min="25" max="180" value="100" step="1"><output id="wxZoomVal">100%</output></div>
-<div id="wxMove"></div></div>
+<div class="row"><label for="wxZoom">확대</label><input type="range" id="wxZoom" min="25" max="400" value="100" step="1"><output id="wxZoomVal">100%</output></div>
+<div id="wxMove"></div><div class="row" id="wxLookRow"><label for="wxLook">사진 표현</label><select id="wxLook"><option value="dots">도트</option><option value="photo">사진 그대로</option></select></div></div>
 <label class="weatherToggle"><input type="checkbox" id="wxHourly"> 시간대별 예보 표시</label></div></section>
 <section id="newsOptions" hidden><h2>예보 디자인 설정</h2>
 <div class="fields" id="newsFields"><label>날씨 제목<input id="newsTitle" maxlength="24"></label><label>포인트 색<input id="newsColor" type="color" value="#dd1046"></label></div>
@@ -240,7 +240,7 @@ body.dvd #stage{background-color:#f5d7e0}body.school #stage{background-color:#dc
 <div class="row"><label for="ratio">이미지 비율</label><select id="ratio"><option value="1500">세로형 4:5</option><option value="1600">세로형 3:4</option><option value="1200">정사각형 1:1</option><option value="2133">스토리 9:16</option></select></div>
 <label id="creditLabel">하단 문구<input id="credit" maxlength="42"></label>
 <div class="row"><button id="upload"><svg><use href="#photo"/></svg>사진 추가</button><button hidden id="remove">삭제</button></div>
-<input type="file" id="file" hidden accept="image/*"><div id="crop" hidden><div class="row"><label for="xpos">가로 위치</label><input type="range" id="xpos"></div><div class="row"><label for="ypos">세로 위치</label><input type="range" id="ypos"></div></div>
+<input type="file" id="file" hidden accept="image/*"><div id="crop" hidden><div class="row" id="pzoomRow"><label for="pzoom">사진 확대</label><input type="range" id="pzoom" min="100" max="400" value="100" step="1"><output id="pzoomVal">100%</output></div><div class="row"><label for="xpos">가로 위치</label><input type="range" id="xpos"></div><div class="row"><label for="ypos">세로 위치</label><input type="range" id="ypos"></div></div>
 </section>
 <footer><button id="reset"><svg><use href="#undo"/></svg>예시로 초기화</button></footer>
 </aside>
@@ -271,8 +271,9 @@ function grain(alpha){
  if(!pattern){const t=document.createElement('canvas');t.width=t.height=300;let ctx=t.getContext('2d'),pix=ctx.createImageData(300,300),r=rng(100);for(let i=0;i<pix.data.length;i+=4){pix.data[i]=pix.data[i+1]=pix.data[i+2]=255*r();pix.data[i+3]=255}ctx.putImageData(pix,0,0);pattern=c.createPattern(t,'repeat')}
  c.save();c.globalAlpha=alpha;rect(0,0,1200,h,pattern);c.restore()
 }
+function pz(){return kind===4?1:Math.max(1,(Number($('pzoom').value)||100)/100)}
 function drawPhoto(x,y,w,t){
- let z=Math.max(w/photo.width,t/photo.height),dw=w/z,dh=t/z
+ let z=Math.max(w/photo.width,t/photo.height)*pz(),dw=w/z,dh=t/z
  c.drawImage(photo,(photo.width-dw)*$('xpos').value/100,(photo.height-dh)*$('ypos').value/100,dw,dh,x,y,w,t)
 }
 function polaroid(x,y,w,t,a){
@@ -671,7 +672,7 @@ function draw(i){
  star(91,y,7,tint);label(name,104,y,24,book,tint,'left',0,91)
  line(202,y-14,202,y+14,p.metal[2],1.6)
  }
- if(isBulletin()&&first){const tint=ln.ink||(who===1?currentNews().accent:'#4b6ca3');label(ln.name||(who===1?'유진':'준희'),88,y,sz-3,'bold '+gothic,tint,'left',.2,104)}
+ if(isBulletin()&&first){const tint=ln.ink||(who===1?currentNews().accent:'#4b6ca3');label(ln.name||speakerName(who),88,y,sz-3,'bold '+gothic,tint,'left',.2,104)}
  if(kind===4&&first&&!isBulletin()){
  const tint=ln.ink||skies[weather].type[who]
  star(91,y,6,tint);label(name,105,y,25,'bold '+gothic,tint,'left',0,104)
@@ -1226,7 +1227,7 @@ function limited(d,i,n){
 let wxPoster='bulletin',posterNotes={}
 function currentNews(){const base=news[weather];return {...base,...(posterNotes[weather]||{})}}
 function isBulletin(){return kind===4&&wxPoster==='bulletin'}
-function bulletinGeometry(height){return {body:334,foot:height-($('newsData').checked?144:118)}}
+function bulletinGeometry(height){return {body:photo?530:334,foot:height-($('newsData').checked?144:118)}}
 function newsImageShape(ctx,id,w,t){
  const x=w*.64,y=t*.33,r=Math.min(w,t)*.43
  ctx.fillStyle='#141414';ctx.strokeStyle='#141414';ctx.lineCap='round'
@@ -1241,10 +1242,40 @@ function newsImageShape(ctx,id,w,t){
  else{if(id==='shower'){circ(x+r*.72,y-r*.42,r*.52);ctx.globalCompositeOperation='destination-out';cloud(x-r*.12,y+r*.05,r*1.16);ctx.globalCompositeOperation='source-over';cloud(x-r*.12,y+r*.05,r)}else cloud(x,y,r);if(id==='bolt'){ctx.beginPath();ctx.moveTo(x+r*.01,y+r*.13);ctx.lineTo(x-r*.25,y+r*.8);ctx.lineTo(x+r*.03,y+r*.8);ctx.lineTo(x-r*.14,y+r*1.32);ctx.lineTo(x+r*.47,y+r*.55);ctx.lineTo(x+r*.19,y+r*.55);ctx.lineTo(x+r*.35,y+r*.13);ctx.closePath();ctx.fill()}else if(id==='snow'){for(let j=-1;j<=1;j++){let xx=x+j*r*.57,yy=y+r*.85;for(let k=0;k<3;k++){let a=k*Math.PI/3;seg(xx-r*.17*Math.cos(a),yy-r*.17*Math.sin(a),xx+r*.17*Math.cos(a),yy+r*.17*Math.sin(a),r*.045)}}}else{for(let j=-1;j<=1;j++)seg(x+j*r*.56,y+r*.61,x+j*r*.56-r*.15,y+r*.98,r*.08)}}
 }
 let halftoneCache=null
+// 사진은 명암을 펴고 잔 도트로 찍은 뒤, 같은 색조의 옅은 사진을 밑에 깔아 얼굴과 윤곽이 남게 한다
+function photoPrint(out,src,w,ht,p,pitch,strength,fade){
+ const hex=v=>[1,3,5].map(k=>parseInt(v.slice(k,k+2),16)),mixc=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t)
+ if($('wxLook').value==='photo'){out.globalAlpha=strength;out.drawImage(src,0,0);out.globalAlpha=1}
+ else{
+  const A=hex(p.accent),D=mixc(hex(p.deep),[24,14,24],.35),W=[255,253,253]
+  const step=Math.max(5,Math.round(pitch*.48)),sw=Math.ceil(w/step),sh=Math.ceil(ht/step)
+  const small=(a,b)=>{const t=document.createElement('canvas');t.width=a;t.height=b;const q=t.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(src,0,0,w,ht,0,0,a,b);return [t,q,q.getImageData(0,0,a,b)]}
+  const L=(d,i)=>(d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722)/255
+  const [,,di]=small(sw,sh),d=di.data,v=[]
+  for(let i=0;i<d.length;i+=4)if(d[i+3]>200)v.push(L(d,i))
+  v.sort((a,b)=>a-b);const at=q=>v.length?v[Math.min(v.length-1,Math.floor(v.length*q))]:q
+  const lo=at(.02),span=Math.max(.12,at(.98)-lo),mid=Math.max(.08,Math.min(.92,(at(.5)-lo)/span)),gam=Math.max(.55,Math.min(1.5,Math.log(.58)/Math.log(mid)))
+  const tone=l=>Math.pow(Math.max(0,Math.min(1,(l-lo)/span)),gam)
+  const [bt,bq,bi]=small(w/2,Math.round(ht/2)),b=bi.data
+  for(let i=0;i<b.length;i+=4){const n=1-tone(L(b,i)),col=mixc(W,A,Math.min(1,n*1.05));b[i]=col[0];b[i+1]=col[1];b[i+2]=col[2];b[i+3]*=.62}
+  bq.putImageData(bi,0,0);out.globalAlpha=strength;out.imageSmoothingQuality='high';out.drawImage(bt,0,0,w,ht)
+  for(let j=0;j<sh;j++)for(let k=0;k<sw;k++){
+   const i=(j*sw+k)*4,al=d[i+3]/255;if(al<.05)continue
+   const n=1-tone(L(d,i)),rad=step*.56*Math.sqrt(n);if(rad<.5)continue
+   out.fillStyle='rgb('+mixc(A,D,Math.max(0,Math.min(1,(n-.35)/.55))).map(Math.round).join(',')+')';out.globalAlpha=strength*al
+   out.beginPath();out.arc((k+.5)*step,(j+.5)*step,rad,0,Math.PI*2);out.fill()
+  }
+  out.globalAlpha=1
+ }
+ out.globalCompositeOperation='destination-in'
+ const end=ht-85,m=out.createLinearGradient(0,0,0,ht);m.addColorStop(0,'#000');m.addColorStop(Math.max(.1,(end-60-250*fade)/ht),'#000');m.addColorStop((end-40)/ht,'rgba(0,0,0,.28)');m.addColorStop(end/ht,'rgba(0,0,0,.06)');m.addColorStop(1,'rgba(0,0,0,0)');out.fillStyle=m;out.fillRect(0,0,w,ht)
+ const e=out.createLinearGradient(50,0,130,0);e.addColorStop(0,'rgba(0,0,0,0)');e.addColorStop(1,'#000');out.fillStyle=e;out.fillRect(0,0,w,ht)
+ out.globalCompositeOperation='source-over'
+}
 function halftone(p){
- const w=1200,ht=Math.min(660,Math.round(h*.43)),x0=0,y0=0
+ const w=1200,ht=photo?600:Math.min(660,Math.round(h*.43)),x0=0,y0=0
  const pitch=Number($('dotSize').value),strength=Number($('dotOpacity').value)/100,fade=Number($('dotFade').value)/100
- const key=[h,photo?.src||'',weather,p.accent,pitch,strength,fade,$('wxZoom').value,$('xpos').value,$('ypos').value,$('wxFit').value].join('|')
+ const key=[h,photo?.src||'',weather,p.accent,pitch,strength,fade,$('wxZoom').value,$('xpos').value,$('ypos').value,$('wxFit').value,$('wxLook').value].join('|')
  if(halftoneCache?.key===key){c.drawImage(halftoneCache.image,x0,y0);return}
  const output=document.createElement('canvas');output.width=w;output.height=ht
  const out=output.getContext('2d'),sw=Math.ceil(w/pitch),sh=Math.ceil(ht/pitch)
@@ -1253,6 +1284,8 @@ function halftone(p){
  const contain=$('wxFit').value==='contain',z=(contain?Math.min(w/photo.width,ht/photo.height):Math.max(w/photo.width,ht/photo.height))*Math.max(contain?.25:1,Number($('wxZoom').value)/100)
  const dw=photo.width*z,dh=photo.height*z
  ctx.drawImage(photo,(w-dw)*Number($('xpos').value)/100,(ht-dh)*Number($('ypos').value)/100,dw,dh)
+ photoPrint(out,src,w,ht,p,pitch,strength,fade)
+ halftoneCache={key,image:output};c.drawImage(output,x0,y0);return
  }else{ctx.save();ctx.scale(.78,.78);newsImageShape(ctx,p.shape,w,ht);ctx.restore()}
  const tiny=document.createElement('canvas');tiny.width=sw;tiny.height=sh;const sm=tiny.getContext('2d',{willReadFrequently:true})
  sm.drawImage(src,0,0,sw,sh);const a=sm.getImageData(0,0,sw,sh).data
@@ -1350,7 +1383,7 @@ function rainDrop(x,y,r,tint='#ffffffa8'){
 function seasonalPhoto(x,y,w,t,theme){
  if(!photo)return
  const pic=document.createElement('canvas');pic.width=w;pic.height=t
- const ctx=pic.getContext('2d'),z=Math.max(w/photo.width,t/photo.height),dw=w/z,dh=t/z
+ const ctx=pic.getContext('2d'),z=Math.max(w/photo.width,t/photo.height)*pz(),dw=w/z,dh=t/z
  ctx.filter=theme==='rain'?'saturate(.65) contrast(.91)':'saturate(.86) contrast(.94)'
  ctx.drawImage(photo,(photo.width-dw)*$('xpos').value/100,(photo.height-dh)*$('ypos').value/100,dw,dh,0,0,w,t)
  ctx.filter='none'
@@ -1453,7 +1486,7 @@ function dvdPhoto(x,y,w,t){
   if(photo){
    // A full-bleed photo inside the same graphic; retain the existing position sliders.
    c.save();c.scale(1.03,1.03);c.clip(rcHeartPath())
-   const z=Math.max(220/photo.width,194/photo.height),dw=220/z,dh=194/z
+   const z=Math.max(220/photo.width,194/photo.height)*pz(),dw=220/z,dh=194/z
    c.drawImage(photo,(photo.width-dw)*$('xpos').value/100,(photo.height-dh)*$('ypos').value/100,dw,dh,-110,-105,220,194)
    c.restore()
    c.strokeStyle='#fff6ef';c.lineWidth=4;c.stroke(rcHeartPath())
@@ -1759,7 +1792,7 @@ function sigVeils(side,y,colors,alpha=1){
 function sigPhoto(x,y,w,t){
  if(!photo)return
  const bc=document.createElement('canvas');bc.width=w;bc.height=t;const q=bc.getContext('2d')
- const z=Math.max(w/photo.width,t/photo.height),dw=w/z,dh=t/z
+ const z=Math.max(w/photo.width,t/photo.height)*pz(),dw=w/z,dh=t/z
  q.drawImage(photo,(photo.width-dw)*$('xpos').value/100,(photo.height-dh)*$('ypos').value/100,dw,dh,0,0,w,t)
  q.globalCompositeOperation='destination-in';q.translate(w/2,t/2);q.scale(1,t/w);const m=q.createRadialGradient(0,0,w*.20,0,0,w*.50);m.addColorStop(0,'#fff');m.addColorStop(.55,'#ffffffde');m.addColorStop(1,'#ffffff00');q.fillStyle=m;q.fillRect(-w/2,-w/2,w,w)
  c.save();c.globalAlpha=.87;c.drawImage(bc,x,y);c.restore()
@@ -1890,7 +1923,7 @@ samples[4]=`햇빛이 소파 끝까지 밀려왔다. 준희는 눈도 뜨지 않
 오팔: “응, 거기. **햇빛 가려져서 딱 좋아요.**”
 
 신드롬: “……내가 지금 양산이야?”`
-const initial={scene:['024','025','026','024','008','024','027','028'][kind],date:['08.24','08.25','10.23','08.24','08.24','08.24','07.29','08.13'][kind],spec:['S01 · O02','INT. SUITE','00:24:07','00:24:07','하모니 숙소','S01 · O02','LOVE','2학년 3반'][kind],credit:['Ending on Request','DO NOT DISTRIBUTE','Last Sequence','Ending on Request','Last Sequence','Ending on Request','','Last Sequence'][kind],story:samples[kind]??samples[0],size:kind===1?31:kind===4||kind===5?33:34,gap:kind===1?1.6:kind===4?1.7:1.8,ratio:kind===4?'1600':'1500',face:kind===2||kind===4?'sans':'serif',xpos:50,ypos:50,speakerA:'신드롬',speakerB:'오팔',markerColor:'theme',customMarker:'#fff09c',markerOpacity:'100',bodyWeight:'400'}
+const initial={scene:['024','025','026','024','008','024','027','028'][kind],date:['08.24','08.25','10.23','08.24','08.24','08.24','07.29','08.13'][kind],spec:['S01 · O02','INT. SUITE','00:24:07','00:24:07','하모니 숙소','S01 · O02','LOVE','2학년 3반'][kind],credit:['Ending on Request','DO NOT DISTRIBUTE','Last Sequence','Ending on Request','Last Sequence','Ending on Request','','Last Sequence'][kind],story:samples[kind]??samples[0],size:kind===1?31:kind===4||kind===5?33:34,gap:kind===1?1.6:kind===4?1.7:1.8,ratio:kind===4?'1600':'1500',face:kind===2||kind===4?'sans':'serif',xpos:50,ypos:50,pzoom:100,speakerA:'신드롬',speakerB:'오팔',markerColor:'theme',customMarker:'#fff09c',markerOpacity:'100',bodyWeight:'400'}
 if(signatureTheme)Object.assign(initial,{scene:"024",date:"08.24",spec:signatureThemes[signatureTheme].tag,credit:"",story:signatureSample,size:33,gap:1.75})
 // Preserve the original highlighted passages when upgrading saved drafts.
 initial.story=initial.story.replace(/\*\*/g,'==')
@@ -1907,7 +1940,7 @@ document.querySelector('#specLabel span').textContent=['좌석','장소','타임
 let zoom=1,timer,notice,ready=false,busy=false,undoStory=null,db=null,imgRev=0
 function toast(s){clearTimeout(notice);$('toast').textContent=s;notice=setTimeout(()=>$('toast').textContent='',3100)}
 function apply(d){for(let k in initial)if(k==='face')face=d[k]||initial.face;else $(k).value=d[k]??initial[k]}
-function persist(){try{localStorage.setItem(key,JSON.stringify({...getData(),formatVersion:2,face,mood,weather,weatherValues,collection,ticketTheme,wxImageLayout:$('wxImageLayout').value,wxZoom:$('wxZoom').value,wxFit:$('wxFit').value,wxHourly:$('wxHourly').checked,wxPoster,posterNotes,dotSize:$('dotSize').value,dotOpacity:$('dotOpacity').value,dotFade:$('dotFade').value,forecastPortrait:2,newsData:$('newsData').checked,sync:$('sync').value,xpos:$('xpos').value,ypos:$('ypos').value}))}catch{}}
+function persist(){try{localStorage.setItem(key,JSON.stringify({...getData(),formatVersion:2,face,mood,weather,weatherValues,collection,ticketTheme,wxImageLayout:$('wxImageLayout').value,wxZoom:$('wxZoom').value,wxFit:$('wxFit').value,wxHourly:$('wxHourly').checked,wxPoster,posterNotes,dotSize:$('dotSize').value,dotOpacity:$('dotOpacity').value,dotFade:$('dotFade').value,forecastPortrait:2,newsData:$('newsData').checked,sync:$('sync').value,xpos:$('xpos').value,ypos:$('ypos').value,pzoom:$('pzoom').value,wxLook:$('wxLook').value}))}catch{}}
 try{let saved=JSON.parse(localStorage.getItem(key));if(saved&&!saved.formatVersion&&typeof saved.story==='string'){saved.story=saved.story.replace(/\*\*/g,'==');saved.formatVersion=2;localStorage.setItem(key,JSON.stringify(saved))}apply(saved||initial)}catch{apply(initial)}
 if(kind===6&&!signatureTheme&&['Last Sequence','ROMANTIC COMEDY'].includes($('credit').value))$('credit').value=''
 function display(){
@@ -1930,7 +1963,7 @@ function update(){
  $('markerOpacityVal').textContent=$('markerOpacity').value+'%';$('customMarker').hidden=$('markerColor').value!=='custom'
  $('sizeVal').textContent=$('size').value+'px';$('gapVal').textContent=$('gap').value
  for(let id of ['serif','sans','pretendard']){$(id).classList.toggle('active',face===id);$(id).setAttribute('aria-pressed',face===id)}
- $('remove').hidden=$('crop').hidden=!photo
+ $('remove').hidden=$('crop').hidden=!photo;$('pzoomRow').hidden=kind===4;$('pzoomVal').textContent=$('pzoom').value+'%'
  $('upload').lastChild.textContent=photo?'사진 바꾸기':'사진 추가'
  if(kind===4){
  $('wxImageOptions').hidden=$('wxArtRemove').hidden=!photo
@@ -1982,7 +2015,7 @@ modal.addEventListener('click',e=>{if(e.target===modal)modal.close()})
 function putPhoto(blob){try{if(!db)throw Error();let o=db.transaction('images','readwrite').objectStore('images');let r=blob?o.put(blob,mode):o.delete(mode);r.onerror=()=>toast('사진은 이번 화면에만 적용돼.')}catch{if(blob)toast('사진은 이번 화면에만 적용돼.')}}
 async function loadImage(blob,save){
  let ver=++imgRev,url=URL.createObjectURL(blob),im=new Image();im.src=url
- try{await im.decode();if(ver!==imgRev)return;photo=im;if(save){putPhoto(blob);$('xpos').value=$('ypos').value=50;if(kind===4){$('wxZoom').value=100;if(im.width/im.height>1.65)$('wxImageLayout').value='wide';else if(im.width/im.height<.9){$('wxImageLayout').value='portrait';$('wxFit').value='contain'}else $('wxImageLayout').value='side'}persist()}update()}catch{toast('JPG 또는 PNG 사진을 선택해 줘.')}finally{URL.revokeObjectURL(url)}
+ try{await im.decode();if(ver!==imgRev)return;photo=im;if(save){putPhoto(blob);$('xpos').value=$('ypos').value=50;$('pzoom').value=100;if(kind===4){$('wxZoom').value=100;if(im.width/im.height>1.65)$('wxImageLayout').value='wide';else if(im.width/im.height<.9){$('wxImageLayout').value='portrait';$('wxFit').value='contain'}else $('wxImageLayout').value='side';if(isBulletin()){$('wxFit').value='cover';$('ypos').value=im.width/im.height<1.3?14:35}}persist()}update()}catch{toast('JPG 또는 PNG 사진을 선택해 줘.')}finally{URL.revokeObjectURL(url)}
 }
 function removePhoto(){imgRev++;photo=null;putPhoto(null);update()}
 $('upload').onclick=()=>$('file').click()
@@ -2078,7 +2111,7 @@ if(kind===4){
  $('forecaster').hidden=$('params').hidden=$('wxArt').hidden=false
  $('wxImageLayout').value=['side','portrait','wide','sticker'].includes(old.wxImageLayout)?old.wxImageLayout:'side'
  $('wxFit').value=old.wxFit==='contain'?'contain':'cover'
- $('wxZoom').value=old.wxZoom??100
+ $('wxZoom').value=old.wxZoom??100;$('wxLook').value=old.wxLook==='photo'?'photo':'dots'
  $('wxHourly').checked=!!old.wxHourly
  $('wxUpload').onclick=()=>$('file').click()
  $('wxArtRemove').onclick=removePhoto
@@ -2262,7 +2295,7 @@ window.bodyFont = (who, bold, slant) => {
   return ex.custom && fontName ? f.slice(0, f.indexOf('px ') + 3) + 'LSCustom, ' + gothic : f
 }
 const castOf = n => all.cast.find(a => a.name === n)
-const typedName = p => { const t = p.replace(/[:：|｜]/g, '').trim(); return /^[a-z]+$/i.test(t) || t === '신드롬' || t === '오팔' ? '' : t }
+const typedName = p => { const t = p.replace(/[:：|｜]/g, '').trim(); return /^[a-z]+$/i.test(t) || kind >= 6 && (t === '신드롬' || t === '오팔') ? '' : t }
 window.speakerMatch = raw => {
   const own = raw.match(/^\s*([^:：|｜\n]{1,14}?)\s*[:：|｜](?![|｜])\s*/), p = own && castOf(own[1])
   if (p) return {who:1 + all.cast.indexOf(p) % 2, prefix:own[0], name:p.name, color:p.color}
@@ -2790,7 +2823,7 @@ css.textContent += `
 .lRow.none p{color:#b3203c}.lRow button{height:30px;padding:0 9px;border:1px solid var(--edge);border-radius:6px;font-size:12px;flex:none}
 .lRow button[aria-pressed=true]{background:var(--pink);border-color:var(--wine);color:var(--wine);font-weight:700}
 .lScroll{max-height:290px;overflow:auto}.lGone{font-size:12px;line-height:1.6;color:var(--muted);white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;margin:6px 0 0}`
-const WHO = {1:'신드롬|성유진|유진|syndrome', 2:'오팔|이준희|준희|opal'}, LABEL = {1:'유진', 2:'준희'}
+const WHO = {1:'신드롬|성유진|유진|syndrome', 2:'오팔|이준희|준희|opal'}, LABEL = {1:'신드롬', 2:'오팔'}
 const whoIs = n => { n = (n || '').trim(); for (const w of [1, 2]) if (new RegExp('^(?:' + WHO[w] + ')$', 'i').test(n) || n === speakerName(w)) return w; return 0 }
 const STATUS = /^(?:현재\s*)?(?:시간|시각|날짜|일시|일자|장소|위치|날씨|상황|상황\s*요약|호감도|애정도|신뢰도|동조율|동기화율|파장|싱크로율|d-?day|디데이|의상|복장|착장|옷차림|기분|감정|속마음|관계|자세|행동|턴|목표|계획|약속|요약|bgm|info|status|상태|상태창|time|date|location|place|weather|scene|turn)\s*[:：|｜]/i
 const BUTTONS = /^(?:재생성|다시\s*생성|다시\s*쓰기|수정|편집|복사|삭제|좋아요|싫어요|이어\s*쓰기|이어서|더\s*보기|접기|펼치기|번역|신고|공유|copy|edit|regenerate|share|delete|continue)$/i
@@ -3038,4 +3071,95 @@ $('cAdd').onclick = () => {
 $('cName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('cAdd').click() } }
 people()
 boxes(); paintHistory(); paint(); update()
+
+// ── 설정 화면: 글 / 꾸미기 / 사진 / 저장 ──
+const side = document.querySelector('aside'), secOf = id => $(id).closest('section'), rowOf = id => $(id).closest('.row')
+const tabCss = document.createElement('style')
+tabCss.textContent = `
+#xtabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);background:#fffefd;border-bottom:1px solid var(--edge);margin:0 calc(-1*clamp(22px,2.1vw,36px));padding:0 clamp(16px,1.6vw,28px)}
+#xtabs button{height:52px;font-size:15px;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;border-radius:0}
+#xtabs button[aria-selected=true]{color:var(--wine);border-bottom-color:var(--wine)}
+aside .xpane>section:last-child{border-bottom:0}
+aside .xmore{margin-top:16px;border:1px solid var(--edge);border-radius:10px;padding:0 14px}
+aside .xmore>summary{cursor:pointer;font-size:14px;font-weight:600;color:#554a4e;padding:12px 0}
+aside .xmore .xbox{margin:0;border-top:1px solid var(--edge);padding:10px 0}
+aside .xmore>section{border:0;border-top:1px solid var(--edge);padding:14px 0}
+aside .xmore>section h2{font-size:14px;margin-bottom:0}
+.xsave{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xsave .solid{grid-column:1/-1;height:46px;font-size:15px}.xsave .xbtn{justify-content:center;width:100%}
+.xmine{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xmine .xbtn{justify-content:center}
+#story{height:clamp(220px,38vh,460px)}
+@media(max-width:820px){
+#stage{position:sticky;top:var(--bar);z-index:1;height:42svh;min-height:270px;grid-template-rows:minmax(0,1fr) 42px;box-shadow:0 5px 14px #4b1b3018}
+#stage .top{display:none}#viewport{padding:10px 15px 6px}#pager{margin:2px auto 0}
+#xtabs{top:calc(var(--bar) + max(42svh,270px));margin:0 -20px;padding:0 12px}#xtabs button{height:46px}
+body.xtyping #stage{position:relative;top:0}body.xtyping #xtabs{top:var(--bar)}
+body:not(.xtyping) #peek{display:none!important}
+aside .xpane{min-height:calc(58svh - var(--bar))}
+#story{height:clamp(200px,34svh,360px)}
+}
+@media(max-width:425px){#xtabs{margin:0 -14px}}`
+document.head.append(tabCss)
+const TABS = [['text', '글'], ['look', '꾸미기'], ['photo', '사진'], ['save', '저장']], pane = {}
+const tabBar = document.createElement('div'); tabBar.id = 'xtabs'; tabBar.setAttribute('role', 'tablist')
+for (const [id, name] of TABS) {
+  const b = document.createElement('button'), p = document.createElement('div')
+  b.type = 'button'; b.id = 'tab-' + id; b.textContent = name; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'pane-' + id); b.onclick = () => openTab(id, true)
+  p.className = 'xpane'; p.id = 'pane-' + id; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id)
+  tabBar.append(b); pane[id] = p
+}
+const secs = {design:document.querySelector('aside nav').closest('section'), text:secOf('story'), scene:secOf('scene'), style:secOf('size'), html:$('xhtml')}
+const boxOf = id => $(id).closest('details'), section = html => make('<section>' + html + '</section>').firstChild
+const moreBox = () => make('<details class="xmore"><summary>더보기</summary></details>').firstChild
+side.prepend(tabBar, ...Object.values(pane))
+// 글
+const moreText = moreBox(); moreText.append($('lBox'), boxOf('xfind')); secs.text.append(moreText)
+secs.scene.append($('creditLabel')); pane.text.append(secs.text, secs.scene)
+// 꾸미기
+const sizeSec = section('<h2>이미지 크기</h2>'); sizeSec.append(rowOf('ratio'), $('xauto').closest('label'))
+const mine = section('<h2>내 기본값</h2><div class="xmine"><button type="button" class="xbtn" id="mineSave">지금 스타일 저장</button><button type="button" class="xbtn" id="mineLoad">불러오기</button></div><label class="xcheck"><input type="checkbox" id="mineAuto">디자인을 바꾸면 자동으로 입히기</label><p class="hint">글꼴, 굵기, 크기, 간격, 정렬, 글자색, 형광펜 색을 기억해요.</p>')
+const moreLook = moreBox(); moreLook.append(secs.html)
+const moreSec = section(''); moreSec.append(moreLook); moreLook.style.marginTop = 0
+pane.look.append(secs.design, $('ticketPalette'), $('premierePalette'), $('forecaster'), $('newsOptions'), $('palette'), secs.style, mine, sizeSec, moreSec)
+// 사진
+const photoSec = section('<h2>사진</h2>'); photoSec.append(rowOf('upload'), $('file')); if (kind !== 4) photoSec.append($('crop')); else photoSec.hidden = true
+pane.photo.append(photoSec, $('wxArt'))
+// 저장
+const saveSec = section('<h2>이미지로 저장</h2><div class="xsave"><button type="button" class="solid" id="s1">PNG 저장</button><button type="button" class="xbtn" id="s2">이미지 복사</button><button type="button" class="xbtn" id="s3">전체 장 저장</button></div>')
+saveSec.append(rowOf('xscale'))
+const keepSec = section('<h2>보관과 공유</h2>'); keepSec.append(boxOf('xkeep'), $('bBox')); keepSec.querySelectorAll('.xbox')[0].style.marginTop = 0
+pane.save.append(saveSec, keepSec)
+$('s1').onclick = () => $('save').click(); $('s2').onclick = () => $('xcopy').click(); $('s3').onclick = () => $('zip').click()
+function openTab(id, move) {
+  if (!pane[id]) id = 'text'
+  for (const [k] of TABS) { pane[k].hidden = k !== id; $('tab-' + k).setAttribute('aria-selected', k === id) }
+  try { sessionStorage.setItem('ls-tab', id) } catch {}
+  if (move) { side.scrollTop = 0; if (innerWidth <= 820) scrollTo(0, 0) }
+}
+// 따라오는 미리보기 뒤로 설정 글자가 비치지 않게 배경을 불투명하게
+const solidStage = () => { const g = $('stage'), v = (g.style.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (v.length === 4 && v[3] < 1) g.style.backgroundColor = 'rgb(' + v.slice(0, 3).map(n => Math.round(n * v[3] + 255 * (1 - v[3]))).join(',') + ')' }
+solidStage(); new MutationObserver(solidStage).observe($('stage'), {attributes:true, attributeFilter:['style']})
+let firstTab = 'text'; try { firstTab = sessionStorage.getItem('ls-tab') || 'text' } catch {}
+openTab(firstTab)
+const typable = e => e.target.matches?.('textarea,select,input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=file])')
+side.addEventListener('focusin', e => document.body.classList.toggle('xtyping', !!typable(e)))
+side.addEventListener('focusout', () => document.body.classList.remove('xtyping'))
+// 내 기본값
+const styleKey = 'lastSequence-style', EXS = ['track', 'para', 'indent', 'align', 'wrap', 'custom', 'ink0', 'ink1', 'ink2'], INS = ['size', 'gap', 'bodyWeight', 'markerColor', 'customMarker', 'markerOpacity']
+function wear() {
+  const v = read(styleKey, null); if (!v) return false
+  if (v.face) face = v.face
+  for (const k of INS) if (v.val?.[k] != null) $(k).value = v.val[k]
+  for (const k of EXS) if (v.ex?.[k] != null) ex[k] = v.ex[k]
+  persist(); update(); paint(); return true
+}
+const mineShow = () => { $('mineLoad').disabled = !read(styleKey, null); $('mineAuto').checked = !!all.wear }
+$('mineSave').onclick = () => { const ok = write(styleKey, {face, val:Object.fromEntries(INS.map(k => [k, $(k).value])), ex:Object.fromEntries(EXS.map(k => [k, ex[k]]))}); mineShow(); toast(ok ? '지금 스타일을 내 기본값으로 저장했어.' : '저장 공간이 꽉 찼어.') }
+$('mineLoad').onclick = () => { if (wear()) toast('내 기본값을 입혔어.') }
+$('mineAuto').onchange = e => { all.wear = e.target.checked; write(allKey, all) }
+secs.design.querySelector('nav').addEventListener('click', e => { if (all.wear && e.target.closest('a')) try { sessionStorage.setItem('ls-wear', '1') } catch {} })
+try { if (sessionStorage.getItem('ls-wear')) { sessionStorage.removeItem('ls-wear'); wear() } } catch {}
+mineShow()
+const shown = display
+window.display = () => { shown(); $('s3').disabled = $('zip').hidden }
+display()
 })()</script></body></html>
