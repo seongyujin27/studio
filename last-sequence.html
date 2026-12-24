@@ -2102,7 +2102,7 @@ if(kind===0){
 
 </script><script>(()=>{
 const DEF = {auto:false, track:0, para:.8, indent:0, align:'left', wrap:'char', custom:false,
-  hOn:false, hMode:'under', hPage:'all', hCode:'', hZoom:100, hTop:220, hFoot:150, hInk0:'#2f272b', hInk1:'#a02a48', hInk2:'#76498a'}
+  hOn:false, hMode:'under', hPage:'all', hCode:'', hZoom:100, hTop:220, hFoot:150, hInk0:'#2f272b', hInk1:'#a02a48', hInk2:'#76498a', ink0:'', ink1:'', ink2:''}
 const exKey = key + '-extras', allKey = 'lastSequence-extras', boxKey = 'lastSequence-box'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
@@ -2238,7 +2238,7 @@ window.layout = () => {
           if (rest.length) { chars = rest; w = rest.reduce((s, q) => s + q.cw, 0); fresh = false }
         }
         if (fresh && blank) continue
-        const ink = color || (full() ? ex['hInk' + who] : ''), styled = under || strike || censor || ink
+        const ink = color || ex[(full() ? 'hInk' : 'ink') + who], styled = under || strike || censor || ink
         chars.push({ch:styled ? {under, strike, censor, color:ink, text:ch, cw, toString:() => ch} : ch, raw:ch, cw, mark, bold, slant})
         w += cw; fresh = false
       }
@@ -2264,7 +2264,7 @@ window.layout = () => {
 }
 c.fillText = function (t, x, y, ...rest) {
   const put = CanvasRenderingContext2D.prototype.fillText
-  if (inBody && typeof t === 'string') { const who = t === speakerName(1) || t === '유진' ? 1 : t === speakerName(2) || t === '준희' ? 2 : 0; if (who) this.fillStyle = ex['hInk' + who] }
+  if (inBody && typeof t === 'string') { const who = t === speakerName(1) || t === '유진' ? 1 : t === speakerName(2) || t === '준희' ? 2 : 0; const v = who && ex[(full() ? 'hInk' : 'ink') + who]; if (v) this.fillStyle = v }
   if (!t || typeof t !== 'object') return put.call(this, t, x, y, ...rest)
   if (t.color) this.fillStyle = t.color
   if (t.censor) return this.fillRect(x, y - sz * .45, t.cw + .5, sz * .94)
@@ -2551,6 +2551,7 @@ for (const n of ['ticket', 'script', 'film', 'hybrid', 'forecast', 'limited', 'r
     if (full()) { rect(0, 0, 1200, h, '#ffffff'); lay(i); inBody = true; return }
     own(d, i, t)
     if (ex.hMode === 'under' && hShow(i)) lay(i)
+    inBody = true
   }
 }
 for (const n of ['dvdBubbles', 'signatureBubbles']) {
@@ -2558,6 +2559,9 @@ for (const n of ['dvdBubbles', 'signatureBubbles']) {
   if (typeof own === 'function') window[n] = (...a) => { if (!full()) own(...a) }
 }
 function hPaint() {
+  const own = themeTone().type
+  for (const i of [0, 1, 2]) $('ink' + i).value = ex['ink' + i] || own[i].slice(0, 7)
+  $('inkOff').hidden = !(ex.ink0 || ex.ink1 || ex.ink2); $('inkRow').hidden = full()
   for (const k of ['hOn']) $(k).checked = ex[k]
   $('hBody').hidden = !ex.hOn; $('hFull').hidden = ex.hMode !== 'full'; $('hPageRow').hidden = ex.hMode === 'full'
   for (const id of ['hMode', 'hPage']) for (const b of $(id).children) { b.classList.toggle('active', b.dataset.v === ex[id]); b.setAttribute('aria-pressed', b.dataset.v === ex[id]) }
@@ -2795,7 +2799,8 @@ $('lAlt').onclick = () => {
   }
   story.value = keep; edit(text, '번갈아 채웠어. 아래에서 확인해 줘.'); askList(lastGone)
 }
-function blogTone() {
+function blogTone() { const t = themeTone(); return full() ? t : {...t, type:t.type.map((v, i) => ex['ink' + i] || v)} }
+function themeTone() {
   if (full()) return {paper:'#ffffff', type:[ex.hInk0, ex.hInk1, ex.hInk2], mark:'#f6e3a8'}
   if (isBulletin()) return {paper:currentNews().paper, type:['#332e35', currentNews().accent, '#4b6ca3'], mark:currentNews().accent + '35'}
   if (signatureTheme) return {paper:{firewater:'#221e31', iridescent:'#fcf9fc', seahaze:'#f3f2f6'}[signatureTheme], type:editorialThemes[6].type, mark:editorialThemes[6].mark}
@@ -2856,5 +2861,9 @@ $('bCopy').onclick = () => {
   navigator.clipboard?.writeText(code).then(() => toast('HTML 코드로 복사했어. HTML 모드에 붙여 넣어 줘.'), () => toast('이 브라우저에서는 복사가 안 돼.'))
 }
 $('bView').onclick = () => show('<h2>블로그에서 보일 모습</h2>' + blogHTML($('bPaper').checked))
+$('bodyWeight').closest('.row').after(make(`<div class="row" id="inkRow"><span>글자색</span><div class="hInks"><label>지문<input type="color" class="xink" id="ink0"></label><label>유진<input type="color" class="xink" id="ink1"></label><label>준희<input type="color" class="xink" id="ink2"></label><button type="button" class="minor" id="inkOff" hidden>기본색</button></div></div>`))
+css.textContent += `#inkRow .hInks{flex-wrap:wrap;justify-content:flex-end;gap:8px 14px}#inkOff{margin:0}`
+for (const i of [0, 1, 2]) $('ink' + i).oninput = e => { ex['ink' + i] = e.target.value }
+$('inkOff').onclick = () => { ex.ink0 = ex.ink1 = ex.ink2 = ''; persist(); update() }
 boxes(); paintHistory(); paint(); update()
 })()</script></body></html>
