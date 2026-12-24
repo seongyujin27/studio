@@ -949,7 +949,7 @@ function wxHeadline(temp,title,y,col,sub){
 function forecastGeometry(height){
  if(isBulletin())return bulletinGeometry(height)
  const detail=$('newsData').checked,hourly=$('wxHourly').checked
- return {header:205,body:220,foot:height-(hourly?(detail?236:210):(detail?144:118))}
+ return {header:176,body:200,foot:height-(hourly?(detail?236:210):(detail?144:118))}
 }
 function wxContained(x,y,w,t){
  const scale=Math.min(w/photo.width,t/photo.height)*Number($('wxZoom').value)/100
@@ -1007,11 +1007,11 @@ function forecastFooter(data,i,n,p,skyMode){
  const more=$('newsData').checked
  const noteY=h-(more?100:74)
  line(88,noteY-24,1134,noteY-24,a+'34',1.4)
- label(p.note,88,noteY,23,'bold '+gothic,a,'left',0,880)
+ label(p.title+'  ·  '+p.note,88,noteY,22,'bold '+gothic,a,'left',0,880)
  label(temp+'°C',1134,noteY,29,'bold '+gothic,a,'right',0,145)
  if(more)label('체감 '+feels+'°  ·  습도 '+humidity+'%  ·  강수 '+rain+'%  ·  SYNC '+($('sync').value||'99.6')+'%',88,h-64,17,gothic,a,'left',.1,1040)
  label(data.credit||'Last Sequence',88,h-29,18,'Italic',a,'left',.2,650)
- label('제'+data.scene+'호'+(n>1?'  ·  '+(i+1)+'/'+n:''),1134,h-29,17,gothic,a,'right',.3,300)
+ label([data.date,data.spec,'제'+data.scene+'호',n>1?(i+1)+'/'+n:''].filter(Boolean).join('  ·  '),1134,h-29,17,gothic,a,'right',.3,560)
 }
 function forecast(data,i,n){
  if(isBulletin())return bulletin(data,i,n)
@@ -1029,9 +1029,7 @@ function forecast(data,i,n){
   c.save();c.globalAlpha=.82;wxIcon(p.icons[0],1034,104,2.6,!!dark);c.restore()
   rect(760,0,440,220,grad(1035,108,235,[[0,p.sky[2]+'35'],[1,p.sky[2]+'00']]))
  }
- label('롬팔 일기예보',88,46,24,'bold '+gothic,col,'left',.1,690)
- label(data.date+'  ·  '+data.spec,88,83,18,gothic,col,'left',.3,720)
- label(q.title,88,158,53,'bold '+gothic,col,'left',-.8,740)
+ if(window.deckTitle?.())label('롬팔 일기예보',88,92,30,'bold '+gothic,col,'left',-.2,690)
  forecastFooter(data,i,n,q,true)
 }
 
@@ -1228,7 +1226,7 @@ function limited(d,i,n){
 let wxPoster='bulletin',posterNotes={}
 function currentNews(){const base=news[weather];return {...base,...(posterNotes[weather]||{})}}
 function isBulletin(){return kind===4&&wxPoster==='bulletin'}
-function bulletinGeometry(height){return {body:220,foot:height-($('newsData').checked?144:118)}}
+function bulletinGeometry(height){return {body:334,foot:height-($('newsData').checked?144:118)}}
 function newsImageShape(ctx,id,w,t){
  const x=w*.64,y=t*.33,r=Math.min(w,t)*.43
  ctx.fillStyle='#141414';ctx.strokeStyle='#141414';ctx.lineCap='round'
@@ -1240,11 +1238,11 @@ function newsImageShape(ctx,id,w,t){
  else{circ(x,y,r*.91);for(let k=0;k<12;k++){let a=k*Math.PI/6,ss=r*1.08,ee=r*1.28;seg(x+ss*Math.cos(a),y+ss*Math.sin(a),x+ee*Math.cos(a),y+ee*Math.sin(a),r*.08)}}
  }else if(id==='moon'){circ(x,y,r);ctx.globalCompositeOperation='destination-out';circ(x+r*.44,y-r*.29,r*.81);ctx.globalCompositeOperation='source-over';for(let k=0;k<3;k++)circ(x+r*(.95+.22*k),y-r*(.45+.19*k),r*.05)}
  else if(id==='fog'){for(let k=0;k<6;k++)seg(x-r*(k%2?.86:1.13),y+r*(k-2.4)*.33,x+r*(k%2?1.1:.83),y+r*(k-2.4)*.33,r*.16)}
- else{if(id==='shower')circ(x+r*.37,y-r*.48,r*.61);cloud(x,y,r);if(id==='bolt'){ctx.beginPath();ctx.moveTo(x+r*.01,y+r*.13);ctx.lineTo(x-r*.25,y+r*.8);ctx.lineTo(x+r*.03,y+r*.8);ctx.lineTo(x-r*.14,y+r*1.32);ctx.lineTo(x+r*.47,y+r*.55);ctx.lineTo(x+r*.19,y+r*.55);ctx.lineTo(x+r*.35,y+r*.13);ctx.closePath();ctx.fill()}else if(id==='snow'){for(let j=-1;j<=1;j++){let xx=x+j*r*.57,yy=y+r*.85;for(let k=0;k<3;k++){let a=k*Math.PI/3;seg(xx-r*.17*Math.cos(a),yy-r*.17*Math.sin(a),xx+r*.17*Math.cos(a),yy+r*.17*Math.sin(a),r*.045)}}}else{for(let j=-1;j<=1;j++)seg(x+j*r*.56,y+r*.61,x+j*r*.56-r*.15,y+r*.98,r*.08)}}
+ else{if(id==='shower'){circ(x+r*.72,y-r*.42,r*.52);ctx.globalCompositeOperation='destination-out';cloud(x-r*.12,y+r*.05,r*1.16);ctx.globalCompositeOperation='source-over';cloud(x-r*.12,y+r*.05,r)}else cloud(x,y,r);if(id==='bolt'){ctx.beginPath();ctx.moveTo(x+r*.01,y+r*.13);ctx.lineTo(x-r*.25,y+r*.8);ctx.lineTo(x+r*.03,y+r*.8);ctx.lineTo(x-r*.14,y+r*1.32);ctx.lineTo(x+r*.47,y+r*.55);ctx.lineTo(x+r*.19,y+r*.55);ctx.lineTo(x+r*.35,y+r*.13);ctx.closePath();ctx.fill()}else if(id==='snow'){for(let j=-1;j<=1;j++){let xx=x+j*r*.57,yy=y+r*.85;for(let k=0;k<3;k++){let a=k*Math.PI/3;seg(xx-r*.17*Math.cos(a),yy-r*.17*Math.sin(a),xx+r*.17*Math.cos(a),yy+r*.17*Math.sin(a),r*.045)}}}else{for(let j=-1;j<=1;j++)seg(x+j*r*.56,y+r*.61,x+j*r*.56-r*.15,y+r*.98,r*.08)}}
 }
 let halftoneCache=null
 function halftone(p){
- const w=710,ht=Math.min(560,Math.round(h*.335)),x0=490,y0=0
+ const w=1200,ht=Math.min(660,Math.round(h*.43)),x0=0,y0=0
  const pitch=Number($('dotSize').value),strength=Number($('dotOpacity').value)/100,fade=Number($('dotFade').value)/100
  const key=[h,photo?.src||'',weather,p.accent,pitch,strength,fade,$('wxZoom').value,$('xpos').value,$('ypos').value,$('wxFit').value].join('|')
  if(halftoneCache?.key===key){c.drawImage(halftoneCache.image,x0,y0);return}
@@ -1255,20 +1253,22 @@ function halftone(p){
  const contain=$('wxFit').value==='contain',z=(contain?Math.min(w/photo.width,ht/photo.height):Math.max(w/photo.width,ht/photo.height))*Math.max(contain?.25:1,Number($('wxZoom').value)/100)
  const dw=photo.width*z,dh=photo.height*z
  ctx.drawImage(photo,(w-dw)*Number($('xpos').value)/100,(ht-dh)*Number($('ypos').value)/100,dw,dh)
- }else newsImageShape(ctx,p.shape,w,ht)
+ }else{ctx.save();ctx.scale(.78,.78);newsImageShape(ctx,p.shape,w,ht);ctx.restore()}
  const tiny=document.createElement('canvas');tiny.width=sw;tiny.height=sh;const sm=tiny.getContext('2d',{willReadFrequently:true})
  sm.drawImage(src,0,0,sw,sh);const a=sm.getImageData(0,0,sw,sh).data
  out.fillStyle=p.accent
  for(let j=0;j<sh;j++)for(let k=0;k<sw;k++){
  const q=(j*sw+k)*4,lum=(a[q]*.2126+a[q+1]*.7152+a[q+2]*.0722)/255,alpha=a[q+3]/255
  const px=(k+.5)*pitch,py=(j+.5)*pitch
- const rad=pitch*.485*Math.sqrt((1-lum)*alpha)
+ // 그림 바깥도 옅은 점으로 채워 위쪽 전체가 하나의 하늘이 되게 한다
+ const ink=Math.sqrt((1-lum)*alpha),sky=photo?0:.60-.24*Math.min(1,py/330)+.05*Math.sin(px/170+py/90),rad=pitch*.485*Math.max(ink,sky)
  if(rad<.6)continue
+ const tone=photo?1:.36+.64*Math.min(1,ink*1.15)
  let f=Math.max(.012,1-Math.pow(Math.max(0,(py-65)/(ht-65)),.76)*fade)
  // Readable prose: the motif fades gently through the first lines even at maximum opacity.
- const bodyFade=py<241?1:Math.max(.015,Math.exp(-(py-241)/102))
- const left=Math.max(0,Math.min(1,px/145))
- out.globalAlpha=strength*f*bodyFade*left
+ const bodyFade=py<241?1:Math.max(.015,Math.exp(-(py-241)/72))
+ const left=Math.max(0,Math.min(1,(px-52)/70))
+ out.globalAlpha=strength*f*bodyFade*left*tone
  out.beginPath();out.arc(px,py,rad,0,Math.PI*2);out.fill()
  }
  halftoneCache={key,image:output};c.drawImage(output,x0,y0)
@@ -1281,10 +1281,23 @@ function bulletin(data,i,n){
  rect(0,0,1200,380,tint)
  rect(0,0,1200,h,grad(1200,h-12,440,[[0,p.wash+'43'],[1,p.wash+'00']]))
  // Small halftone print with the existing image controls, contained above the prose.
- c.save();c.translate(825,0);c.scale(.43,.43);c.translate(-490,0);halftone(p);c.restore()
- label('롬팔 일기예보',88,46,24,'bold '+gothic,d,'left',.1,690)
- label(data.date+'  ·  '+data.spec,88,83,18,gothic,d,'left',.3,720)
- label(p.title,88,158,53,'bold '+gothic,d,'left',-.8,740)
+ c.save();c.globalAlpha=.18;for(let j=0;j<4;j++)oval(1185,130,290+j*38,195+j*32,a,1.4);c.restore()
+ halftone(p)
+ const [temp]=conditions(weather),g=bulletinGeometry(h)
+ // A long instrument scale, with actual selected temperature as the colored marker.
+ const lo=Math.min(-10,Math.floor(Number(temp)/10)*10),hi=Math.max(40,Math.ceil(Number(temp)/10)*10)
+ const y0=45,y1=g.foot-25,dy=y1-y0
+ rect(15,y0,5,dy,a+'25')
+ const marker=y1-(Math.max(lo,Math.min(hi,Number(temp)))-lo)/(hi-lo)*dy
+ const tube=c.createLinearGradient(0,marker,0,y1);tube.addColorStop(0,a);tube.addColorStop(1,a+'40')
+ rect(15,marker,5,y1-marker,tube)
+ for(let k=lo;k<=hi;k+=2){
+  const y=y1-(k-lo)/(hi-lo)*dy,major=k%10===0
+  line(25,y,major?45:36,y,major?a+'90':a+'45',major?1.7:1)
+  if(major)label(String(k),50,y,14,'Arial',d+'a8','left',0,32)
+ }
+ oval(17.5,marker,7,7,null,0,a);oval(17.5,marker,2.3,2.3,null,0,'#fff')
+ if(window.deckTitle?.())label('롬팔 일기예보',88,92,30,'bold '+gothic,d,'left',-.2,690)
  forecastFooter(data,i,n,p,false)
 }
 
@@ -2670,7 +2683,7 @@ for (const n of ['dvdBubbles', 'signatureBubbles']) {
 }
 function hPaint() {
   if ($('xtitle').value !== ex.title) $('xtitle').value = ex.title
-  $('xtitle').placeholder = isBulletin() ? '롬팔 일기예보' : kind === 6 && !signatureTheme ? 'Romantic Comedy!' : 'Last Sequence'
+  $('xtitle').placeholder = kind === 4 ? '비워 두면 안 나와요' : kind === 6 && !signatureTheme ? 'Romantic Comedy!' : 'Last Sequence'
   const own = themeTone().type
   for (const i of [0, 1, 2]) $('ink' + i).value = ex['ink' + i] || own[i].slice(0, 7)
   $('inkOff').hidden = !(ex.ink0 || ex.ink1 || ex.ink2); $('inkRow').hidden = full()
