@@ -612,7 +612,7 @@ function bodyFont(dialog,bold=false,slant=false){
 }
 function layout(){
  let d=getData();h=kind===4?Math.max(1500,+d.ratio):+d.ratio;sz=+d.size
- const left=kind===6?78:kind===7?82:kind===4?88:kind===5?86:[100,143,123,121,112,112][kind],right=kind===6?1106:kind===7?1118:kind===4?1136:kind===5?1114:[1100,1104,1077,1079,1088,1088][kind],top=kind===4?forecastGeometry(h).body:[371,355,379,364,465,389,343,319][kind],bottom=kind===4?forecastGeometry(h).foot-20:h-[260,photo?303:260,195,254,331,225,115,104][kind]
+ const left=kind===6?78:kind===7?82:kind===4?88:kind===5?86:[100,143,123,121,112,112][kind],right=kind===6?1106:kind===7?1118:kind===4?1136:kind===5?1114:[1100,1104,1077,1079,1088,1088][kind],top=kind===4?forecastGeometry(h).body:[371,355,379,364,465,389,343,362][kind],bottom=kind===4?forecastGeometry(h).foot-20:h-[260,photo?303:260,195,254,331,225,115,104][kind]
  let entries=[],y=0,lh=Math.round(+d.gap*sz),margin=Math.ceil(sz*.8)
  pages=[]
  function push(){if(entries.length)pages.push({entries,height:y});entries=[];y=0}
@@ -655,8 +655,8 @@ function draw(i){
  if(canvas.height!==h)canvas.height=h
  c.clearRect(0,0,1200,h);c.lineCap='round';c.lineJoin='round'
  ;(signatureTheme?signaturePoster:[ticket,script,film,hybrid,forecast,limited,romcomDVD,schoolDVD][kind])(data,i,pages.length)
- let {entries,height}=pages[i],start=kind===4?forecastGeometry(h).body:[371,355,379,364,465,389,343,319][kind],end=kind===4?forecastGeometry(h).foot-20:h-[260,photo?303:260,195,254,331,225,115,104][kind]
- const offset=start+Math.max(0,Math.min((end-start-height)*.5,kind>=4?18:entries.length>9?80:1e4))
+ let {entries,height}=pages[i],start=kind===4?forecastGeometry(h).body:[371,355,379,364,465,389,343,362][kind],end=kind===4?forecastGeometry(h).foot-20:h-[260,photo?303:260,195,254,331,225,115,104][kind]
+ const offset=start+Math.max(0,window.placeText?.(end-start-height)??Math.min((end-start-height)*.5,kind>=4?18:entries.length>9?80:1e4))
  if(kind===6)(signatureTheme?signatureBubbles:dvdBubbles)(entries,offset,Math.round(+data.gap*sz))
  for(let ln of entries){
  let {x,y,who,first,chars,w}=ln;y+=offset
@@ -1593,17 +1593,16 @@ function schoolDVD(d,i,n){
  // Binding holes and a navy accent reminiscent of summer school uniforms.
  for(let y=64;y<Math.min(h-90,425);y+=55)oval(22,y,8,8,'#a5cadb',1.7,'#e9f6fa')
  for(let y=h-188;y<h-80;y+=55)oval(22,y,8,8,'#a5cadb',1.7,'#e9f6fa')
- at(95,38,-.035,()=>{
+ at(95,46,-.035,()=>{
   roundBox(-20,-19,262,39,12,'#ffe090','#fff',3)
   label('AFTER SCHOOL',111,0,20,'bold '+gothic,'#795a36','center',1.5,242)
  })
  // White keyline and bright cyan display lettering with an offset navy-blue shadow.
- stickerText('LAST',73,105,105,-.032,'#29b7e7','#237db1',690)
- stickerText('SEQUENCE',71,192,99,-.032,'#29b7e7','#237db1',734)
- label('우리의 가장 찬란한 방과 후',85,275,26,gothic,'#416b88','left',.8,715)
- label(d.date+'    ·    EP. '+d.scene,85,309,18,'bold '+gothic,'#5a8fad','left',.55,710)
+ stickerText('LAST',75,136,96,-.032,'#29b7e7','#237db1',690)
+ stickerText('SEQUENCE',73,232,92,-.032,'#29b7e7','#237db1',734)
+ label(d.date+'   ·   EP. '+d.scene,1118,328,19,'bold '+gothic,'#5a8fad','right',.55,440)
  // A taped school photo, exactly the user's artwork when uploaded, never cast imagery.
- at(986,161,.10,()=>{
+ at(986,166,.10,()=>{
   c.save();c.shadowColor='#32568b45';c.shadowBlur=15;c.shadowOffsetY=5;roundBox(-117,-111,234,230,5,'#fff');c.restore()
   rect(-106,-100,212,181,'#c1eafb')
   if(photo)drawPhoto(-106,-100,212,181)
@@ -1613,14 +1612,8 @@ function schoolDVD(d,i,n){
   }
   label('SCHOOL DAYS',0,100,16,'bold '+gothic,'#446e89','center',1,210)
  })
- at(966,49,-.09,()=>{rect(-55,-10,110,28,'#ffde89d4');for(let j=-50;j<55;j+=13)line(j,-8,j-15,18,'#fff4d079',2)})
- schoolTalk(737,52,-.16,'smile')
- schoolTalk(815,133,.10,'pencil')
- schoolTalk(788,259,-.16,'phone')
- schoolTalk(1138,242,.16,'heart')
- star(686,174,15,'#fff');star(1128,78,18,'#fff')
+ at(966,54,-.09,()=>{rect(-55,-10,110,28,'#ffde89d4');for(let j=-50;j<55;j+=13)line(j,-8,j-15,18,'#fff4d079',2)})
  // Leave the writing field bright and uncluttered.
- for(const [x,y,r,col] of [[43,402,9,'#f4cc76'],[1158,462,10,'#a9d4eb'],[44,h-149,12,'#e6b0ce'],[1160,h-143,9,'#edcf80']])star(x,y,r,col)
  const footerWash=c.createLinearGradient(0,foot-31,0,h)
  footerWash.addColorStop(0,'#dceffc00');footerWash.addColorStop(.6,'#dceffcaa');footerWash.addColorStop(1,'#dceffc70')
  rect(0,foot-31,1200,h-foot+31,footerWash)
@@ -2102,7 +2095,7 @@ if(kind===0){
 
 </script><script>(()=>{
 const DEF = {auto:false, track:0, para:.8, indent:0, align:'left', wrap:'char', custom:false,
-  hOn:false, hMode:'under', hPage:'all', hCode:'', hZoom:100, hTop:220, hFoot:150, hInk0:'#2f272b', hInk1:'#a02a48', hInk2:'#76498a', ink0:'', ink1:'', ink2:''}
+  hOn:false, hMode:'under', hPage:'all', hCode:'', hZoom:100, hTop:220, hFoot:150, hInk0:'#2f272b', hInk1:'#a02a48', hInk2:'#76498a', ink0:'', ink1:'', ink2:'', place:[0, 3, 7].includes(kind) ? 'mid' : 'top'}
 const exKey = key + '-extras', allKey = 'lastSequence-extras', boxKey = 'lastSequence-box'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
@@ -2151,6 +2144,7 @@ $('gap').closest('.row').after(make(`
 <div class="row"><label for="xpara">문단 간격</label><input type="range" id="xpara" min="0" max="2" step=".1"><output id="xparaVal"></output></div>
 <div class="row"><label for="xindent">들여쓰기</label><input type="range" id="xindent" min="0" max="2" step=".25"><output id="xindentVal"></output></div>
 <div class="row"><span>정렬</span>${sw('xalign', [['left', '왼쪽'], ['both', '양쪽']])}</div>
+<div class="row"><span>글 위치</span>${sw('xplace', [['top', '위쪽'], ['mid', '가운데']])}</div>
 <div class="row"><span>줄바꿈</span>${sw('xwrap', [['char', '글자'], ['word', '단어']])}</div>`))
 $('serif').closest('.row').after(make(`<div class="row"><span>내 글꼴</span><button type="button" class="xbtn xfont" id="xfont">글꼴 파일 추가</button><button type="button" class="minor" id="xfontdel" style="margin:0" hidden>삭제</button><input type="file" id="xfontfile" accept=".ttf,.otf,.woff,.woff2" hidden></div>`))
 $('ratio').closest('.row').after(make(`<label class="xcheck"><input type="checkbox" id="xauto">글 길이에 맞춰 이미지 늘리기</label>
@@ -2174,7 +2168,7 @@ window.layout = () => {
   h = kind === 4 ? Math.max(1500, +d.ratio) : +d.ratio; sz = +d.size
   const left = [100,143,123,121,88,86,78,82][kind], right = [1100,1104,1077,1079,1136,1114,1106,1118][kind]
   const g = kind === 4 ? forecastGeometry(h) : null
-  const top0 = g ? g.body : [371,355,379,364,0,389,343,319][kind]
+  const top0 = g ? g.body : [371,355,379,364,0,389,343,362][kind]
   const foot0 = g ? h - g.foot + 20 : [260, photo ? 303 : 260, 195, 254, 0, 225, 115, 104][kind]
   const top = full() ? ex.hTop : top0, foot = full() ? ex.hFoot : foot0
   const room = (ex.auto ? MAX : h) - foot - top
@@ -2272,6 +2266,7 @@ c.fillText = function (t, x, y, ...rest) {
   if (t.under) this.fillRect(x, y + sz * .54, t.cw + .5, Math.max(1.5, sz * .05))
   if (t.strike) this.fillRect(x, y - sz * .02, t.cw + .5, Math.max(1.5, sz * .05))
 }
+window.placeText = room => ex.place === 'mid' ? (kind >= 4 ? room * .46 : undefined) : (kind >= 4 ? undefined : Math.min(room * .5, 18))
 window.draw = i => { lastDrawn = i; if (pages[i]?.h) h = pages[i].h; base.draw(i); inBody = false; if (ex.hMode === 'over' && hShow(i)) lay(i) }
 window.sizePaper = () => {
   base.sizePaper()
@@ -2442,7 +2437,7 @@ function paint() {
   $('xauto').checked = ex.auto; $('ratio').disabled = ex.auto; $('xscale').value = all.scale
   $('xtrack').value = ex.track; $('xpara').value = ex.para; $('xindent').value = ex.indent
   $('xtrackVal').textContent = ex.track + 'px'; $('xparaVal').textContent = ex.para; $('xindentVal').textContent = ex.indent
-  for (const [id, k] of [['xalign', 'align'], ['xwrap', 'wrap']]) for (const b of $(id).children) { b.classList.toggle('active', b.dataset.v === ex[k]); b.setAttribute('aria-pressed', b.dataset.v === ex[k]) }
+  for (const [id, k] of [['xalign', 'align'], ['xwrap', 'wrap'], ['xplace', 'place']]) for (const b of $(id).children) { b.classList.toggle('active', b.dataset.v === ex[k]); b.setAttribute('aria-pressed', b.dataset.v === ex[k]) }
   const on = ex.custom && !!fontName
   $('xfont').textContent = fontName || '글꼴 파일 추가'; $('xfont').classList.toggle('active', on); $('xfontdel').hidden = !fontName
   if (on) queueMicrotask(() => { for (const k of ['serif', 'sans', 'pretendard']) { $(k).classList.remove('active'); $(k).setAttribute('aria-pressed', 'false') } })
@@ -2450,7 +2445,7 @@ function paint() {
   hPaint()
 }
 for (const [id, k] of [['xtrack', 'track'], ['xpara', 'para'], ['xindent', 'indent']]) $(id).oninput = e => { ex[k] = +e.target.value; paint() }
-for (const [id, k] of [['xalign', 'align'], ['xwrap', 'wrap']]) $(id).onclick = e => { const v = e.target.dataset?.v; if (v) { ex[k] = v; persist(); update() } }
+for (const [id, k] of [['xalign', 'align'], ['xwrap', 'wrap'], ['xplace', 'place']]) $(id).onclick = e => { const v = e.target.dataset?.v; if (v) { ex[k] = v; persist(); update() } }
 $('xauto').onchange = e => { ex.auto = e.target.checked; page = 0; zoom = 1; vp.scrollTop = 0; persist(); update() }
 $('xscale').onchange = e => { all.scale = +e.target.value; write(allKey, all) }
 window.apply = d => { base.apply(d); if (d === initial) ex = {...DEF} }
