@@ -1563,21 +1563,12 @@ function romcomDVD(d,i,n){
  rect(0,0,1200,h,wash)
  rect(0,0,1200,h,grad(1190,20,580,[[0,'#a12e4c70'],[.48,'#d77e9a30'],[1,'#d77e9a00']]))
  rect(0,0,1200,h,grad(25,h-8,520,[[0,'#b6365940'],[.5,'#e7a4ba30'],[1,'#e7a4ba00']]))
- // Long satin folds, edge-confined and translucent. The reading area stays open.
- function ribbon(x,y,angle,s){
-  at(x,y,angle,()=>{
-   const silk=c.createLinearGradient(-130,-20,120,20)
-   ;[[0,'#6c1839a0'],[.18,'#b74465ba'],[.37,'#e6a2b5c0'],[.48,'#fff0f0d0'],[.57,'#dd839dc0'],[.78,'#a62b4cba'],[1,'#6c183960']].forEach(([t,v])=>silk.addColorStop(t,v))
-   c.save();c.shadowBlur=13;c.shadowColor='#6a193637';c.shadowOffsetY=4
-   path('M-115 -186C-49 -116 126 -121 125 -40C124 31 -43 8 -43 64C-43 113 85 131 128 177L87 208C32 159 -103 126 -104 64C-106 -22 69 -14 65 -42C60 -78 -104 -88 -153 -151Z','',0,silk);c.restore()
-   path('M-125 -168C-72 -103 93 -111 94 -41C95 20 -74 0 -74 64C-74 120 51 144 108 191','#fff0f083',2)
-  },s)
- }
- ribbon(1192,84,-.43,1.22);ribbon(13,h-33,2.55,.86)
+ weddingVeil()
  // Fine ink frame dissolves into paper on the long sides.
  c.save();const border=c.createLinearGradient(0,0,0,h)
- ;[[0,'#a9607270'],[.31,'#b5748915'],[.66,'#b5748915'],[1,'#a9607270']].forEach(([t,v])=>border.addColorStop(t,v))
+ ;[[0,'#b98a5c90'],[.31,'#c39a6c2a'],[.66,'#c39a6c2a'],[1,'#b98a5c90']].forEach(([t,v])=>border.addColorStop(t,v))
  c.strokeStyle=border;c.lineWidth=1.6;c.strokeRect(22,22,1156,h-44);c.restore()
+ weddingFlowers(h)
  // Masthead and a small letter illustration. Never occupies body space.
  label(d.date+'  /  NO. '+d.scene,80,46,18,'bold '+gothic,wine,'left',1,700)
  c.save();c.textAlign='left';c.textBaseline='middle';c.fillStyle=wine
@@ -1592,9 +1583,11 @@ function romcomDVD(d,i,n){
    if(photo)drawPhoto(-112,-86,224,172)
    else{
     rect(-112,-86,224,172,'#fff2ec')
-    for(let k=0;k<9;k++)line(-92,-60+k*16,90,-60+k*16,'#bd889920',1.2)
-    label('Seongyujin',-9,-23,37,'Script','#a34964','center',0,188)
-    label('Leejunhee',13,28,39,'Script','#a34964','center',0,185)
+    c.strokeStyle='#c9a2784d';c.lineWidth=1;c.strokeRect(-102,-76,204,152)
+    label('SAVE THE DATE',0,-55,12,'Roman','#a77a4c','center',2.6,180)
+    label('Seongyujin',-14,-20,37,'Script','#a34964','center',0,180)
+    label('&',-66,33,27,'Italic','#b98a5c','center',0,40)
+    label('Leejunhee',22,34,37,'Script','#a34964','center',0,176)
    }
    c.restore();c.strokeStyle='#b26b7a50';c.lineWidth=1;c.strokeRect(-117,-91,234,182)
   })
@@ -1604,6 +1597,7 @@ function romcomDVD(d,i,n){
   c.save();c.shadowColor='#82253f45';c.shadowBlur=7;c.shadowOffsetY=3;oval(76,79,35,32,null,0,seal);c.restore()
   oval(76,79,25,24,'#f5c3ce99',1.3);heart(76,78,.77,'#f7c8d4d9')
  })
+ weddingRings(850,232,.92)
  // Faint handwriting follows the lower-right margin, never a content divider.
  at(846,Math.max(550,foot*.69),-.14,()=>{
   c.globalAlpha=.082;c.font='132px Script, cursive';c.textAlign='center';c.textBaseline='middle';c.fillStyle=wine
@@ -1614,6 +1608,92 @@ function romcomDVD(d,i,n){
  if(customCredit)label(d.credit,80,h-38,22,'Italic',wine,'left',.2,650)
  label(d.spec||'LOVE',1120,h-51,20,'bold '+gothic,wine,'right',.8,235)
  if(n>1)label(String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0'),1120,h-27,14,gothic,wine,'right',.5,150)
+}
+/* 웨딩: 겹꽃잎 장미, 유칼립투스, 면사포, 반지. 꽃은 한 번만 그려 두고 다시 쓴다 */
+const bloomCache={}
+function bloom(kindOf,seed){
+ const id=kindOf+seed;if(bloomCache[id])return bloomCache[id]
+ const [hi,mid,low,sh]={ivory:['#fffefa','#fdf3ea','#ecc9b4','#a8685a'],blush:['#fff5f3','#fbd9da','#e79fab','#a34a60'],rose:['#f9c9cf','#dc8194','#a83d57','#5f1430']}[kindOf]
+ const S=520,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),q=rng(seed),R=S*.42;g.translate(S/2,S/2)
+ const N=34
+ for(let k=0;k<N;k++){
+  const t=k/(N-1),a=k*2.39996+(q()-.5)*.35,d=R*.60*Math.pow(1-t,.86),rad=R*(.44-.27*t)*(.94+q()*.13),sq=.80+q()*.1-.18*t
+  g.save();g.rotate(a);g.translate(d,0)
+  g.shadowColor=sh+(t<.3?'55':'70');g.shadowBlur=R*(.10-.055*t);g.shadowOffsetX=0;g.shadowOffsetY=R*.018
+  // 바깥이 살짝 말린 꽃잎 한 장
+  const w1=1+(q()-.5)*.12,w2=1+(q()-.5)*.12,p=new Path2D()
+  p.moveTo(-rad*.95,0);p.bezierCurveTo(-rad*.8,-rad*1.05*w1,rad*.35,-rad*1.22*w1,rad*sq,-rad*.52);p.bezierCurveTo(rad*(sq+.17),-rad*.16,rad*(sq+.09),rad*.2,rad*sq,rad*.50);p.bezierCurveTo(rad*.35,rad*1.22*w2,-rad*.8,rad*1.05*w2,-rad*.95,0)
+  const f=g.createLinearGradient(-rad*.75,0,rad*1.0,0);f.addColorStop(0,low);f.addColorStop(.36,mid);f.addColorStop(.84,hi);f.addColorStop(1,mid)
+  g.fillStyle=f;g.fill(p);g.shadowColor='transparent'
+  g.clip(p);g.lineWidth=R*.016;g.strokeStyle='#ffffff9c';g.stroke(p)
+  g.restore()
+ }
+ // 가운데는 촘촘히 말린 봉오리
+ for(let k=0;k<11;k++){const t=k/10,a=k*2.1,rr=R*(.20-.155*t);g.save();g.rotate(a);g.shadowColor=sh+'66';g.shadowBlur=R*.025;g.beginPath();g.ellipse(R*.03*(1-t),0,rr,rr*.84,0,0,7);const f=g.createLinearGradient(-rr,0,rr,0);f.addColorStop(0,low);f.addColorStop(.6,mid);f.addColorStop(1,hi);g.fillStyle=f;g.fill();g.restore()}
+ // 전체에 부드러운 빛과 그늘
+ g.globalCompositeOperation='source-atop';const li=g.createRadialGradient(-R*.4,-R*.5,R*.1,0,0,R*1.25);li.addColorStop(0,'#ffffff40');li.addColorStop(.5,'#ffffff00');li.addColorStop(1,sh+'3d');g.fillStyle=li;g.fillRect(-S/2,-S/2,S,S)
+ return bloomCache[id]=cv
+}
+function putBloom(k,seed,x,y,r,a){at(x,y,a,()=>{c.save();c.shadowColor='#6b2f4050';c.shadowBlur=14;c.shadowOffsetY=6;const z=r/.42;c.drawImage(bloom(k,seed),-z/2,-z/2,z,z);c.restore()})}
+function eucalyptus(x,y,a,len,n,sc=1){
+ at(x,y,a,()=>{
+  path('M0 0Q'+len*.45+' '+(-len*.10)+' '+len+' 0','#8d9c84',2.2)
+  for(let k=1;k<=n;k++){const t=k/n,px=len*t,py=-len*.2*t*(1-t),rr=(23-11*t)
+   for(const side of [-1,1])at(px,py,side*(1.02-.35*t),()=>{
+    const f=c.createLinearGradient(0,-rr*.6,rr*1.9,rr*.6);f.addColorStop(0,'#83967e');f.addColorStop(.5,'#b4c2ab');f.addColorStop(1,'#d9e0d0')
+    c.save();c.shadowColor='#4d5b4a40';c.shadowBlur=5;c.shadowOffsetY=2;path('M0 0C'+rr*.45+' '+(-rr*.92)+' '+rr*1.65+' '+(-rr*.72)+' '+rr*1.85+' 0C'+rr*1.65+' '+rr*.72+' '+rr*.45+' '+rr*.92+' 0 0Z','',0,f);c.restore()
+    path('M2 0Q'+rr+' '+(-rr*.08)+' '+rr*1.6+' 0','#ffffff66',1)
+   })
+  }
+ },sc)
+}
+function babysBreath(x,y,a,seed,sc=1){
+ const q=rng(seed);at(x,y,a,()=>{for(let k=0;k<13;k++){const b=(q()-.5)*1.25,l=55+q()*75,ex=Math.cos(b)*l,ey=Math.sin(b)*l;path('M0 0Q'+ex*.5+' '+(ey*.5-7)+' '+ex+' '+ey,'#a9b39f90',1.1);const s=3+q()*2.6;c.save();c.shadowColor='#8d5a6550';c.shadowBlur=3;for(let j=0;j<5;j++){const t=j*1.257+k;oval(ex+Math.cos(t)*s*.8,ey+Math.sin(t)*s*.8,s*.72,s*.72,null,0,'#fffdfa')}c.restore();oval(ex,ey,s*.4,s*.4,null,0,'#f1dcc0')}},sc)
+}
+function weddingFlowers(h){
+ // 오른쪽 위 부케. 본문이 시작되기 전에 끝난다
+ eucalyptus(1120,120,2.5,250,6);eucalyptus(1140,210,1.98,120,4,.9);eucalyptus(1110,60,2.98,235,6,.9)
+ babysBreath(1068,86,2.75,5);babysBreath(1130,232,2.0,8,.8)
+ putBloom('blush',12,1078,44,62,.4);putBloom('rose',9,1183,268,42,1.1);putBloom('blush',21,1127,226,44,-.6)
+ putBloom('ivory',4,1160,118,94,.2)
+ // 왼쪽 아래 귀퉁이
+ eucalyptus(6,h-150,-1.42,150,5,.8);eucalyptus(0,h-120,1.2,120,4,.72)
+ babysBreath(6,h-190,-1.2,15,.55)
+ putBloom('blush',21,3,h-190,33,.9);putBloom('ivory',4,0,h-118,54,-.5)
+}
+let veilCache=null
+function weddingVeil(){
+ // 오른쪽 위에서 흘러내리는 얇은 면사포. 굵은 주름은 번지게, 결은 아주 가늘게
+ if(!veilCache){
+  const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d'),q=rng(58)
+  const edge=(t,z=0)=>{const w=Math.sin(t*9+z)*16;return [[760+t*470,-20],[850+t*360+w,120],[815+t*400-w,235],[930+t*290+w,370],[1045+t*170+w*.6,505],[1010+t*215-w*.5,640],[1110+t*110,800],[1165+t*60,1060]]}
+  const trace=(P,start=true)=>{if(start)g.moveTo(...P[0]);for(let k=0;k<P.length-1;k++){const p0=P[Math.max(0,k-1)],p1=P[k],p2=P[k+1],p3=P[Math.min(P.length-1,k+2)];g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,...p2)}}
+  // 겹겹의 천
+  for(const [t,al] of [[0,'3d'],[.13,'38'],[.33,'33']]){g.beginPath();trace(edge(t,t*8));g.lineTo(1230,1080);g.lineTo(1230,-20);g.closePath();g.save();g.shadowColor='#a8506a38';g.shadowBlur=16;g.shadowOffsetX=-5;g.fillStyle='#ffffff'+al;g.fill();g.restore()}
+  // 번지는 굵은 주름: 밝은 면과 그늘을 번갈아
+  g.save();for(let k=0;k<15;k++){const t=(k+.5)/15,lit=k%2===0;g.filter='blur('+(5+q()*6)+'px)';g.beginPath();trace(edge(t,q()*1.6));g.lineWidth=9+q()*20;g.strokeStyle=lit?'#ffffff70':'#c0688024';g.stroke()}g.restore()
+  for(let k=0;k<16;k++){g.beginPath();trace(edge(q(),q()*1.4));g.lineWidth=.8;g.strokeStyle='#ffffff5c';g.stroke()}
+  // 말린 끝단
+  g.beginPath();trace(edge(0,0));g.lineWidth=2.4;g.strokeStyle='#ffffffc8';g.stroke()
+  g.globalCompositeOperation='destination-in';const f=g.createLinearGradient(0,240,0,1060);f.addColorStop(0,'#000');f.addColorStop(.35,'#000000b0');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(0,0,1200,1100)
+  veilCache=cv
+ }
+ c.drawImage(veilCache,0,0)
+}
+function weddingRings(x,y,sc){
+ const ring=(rx,ry,w)=>{
+  const g=c.createLinearGradient(-rx,-ry,rx,ry);[[0,'#8f6430'],[.14,'#f7e3b4'],[.27,'#c99a55'],[.42,'#fff6dc'],[.56,'#d3a662'],[.72,'#9a6b34'],[.86,'#f3d9a2'],[1,'#a97a3f']].forEach(([k,v])=>g.addColorStop(k,v))
+  oval(0,2.2,rx,ry,'#7d542a',w);oval(0,0,rx,ry,g,w);oval(0,-w*.24,rx,ry,'#fffaf0b8',w*.16)
+ }
+ at(x,y,-.12,()=>{
+  const A=()=>at(-20,0,-.22,()=>ring(33,27,7)),B=()=>at(21,5,.26,()=>{ring(28,23,5.4)
+   // 작은 다이아
+   at(4,-25,.06,()=>{path('M-9 -2L-5 -8H5L9 -2L0 9Z','#c9b7bd',.8,'#ffffff');path('M-9 -2H9M-5 -8L-2 -2L0 9L2 -2L5 -8M-2 -2L0 -8L2 -2','#b9a7b470',.7);path('M-5 -8L-2 -2L-9 -2Z','',0,'#dff0f7');path('M2 -2L0 9L9 -2Z','',0,'#e9dff0')})
+  })
+  c.save();c.shadowColor='#5a2a2a66';c.shadowBlur=8;c.shadowOffsetY=5;A();c.restore()
+  c.save();c.shadowColor='#5a2a2a55';c.shadowBlur=6;c.shadowOffsetY=4;B();c.restore()
+  c.save();c.beginPath();c.rect(-14,8,40,40);c.clip();A();c.restore()
+ },sc)
 }
 function dvdBubbles(entries,offset,lh){
  for(let i=0;i<entries.length;){
