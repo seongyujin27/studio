@@ -612,7 +612,7 @@ function bodyFont(dialog,bold=false,slant=false){
 }
 function layout(){
  let d=getData();h=kind===4?Math.max(1500,+d.ratio):+d.ratio;sz=+d.size
- const left=kind===6?78:kind===7?82:kind===4?88:kind===5?86:[100,143,123,121,112,112][kind],right=kind===6?1106:kind===7?1118:kind===4?1136:kind===5?1114:[1100,1104,1077,1079,1088,1088][kind],top=kind===4?forecastGeometry(h).body:[371,355,379,364,465,389,343,362][kind],bottom=kind===4?forecastGeometry(h).foot-20:h-[260,photo?303:260,195,254,331,225,115,104][kind]
+ const left=kind===6?78:kind===7?82:kind===4?88:kind===5?86:[100,143,123,121,112,112][kind],right=kind===6?1106:kind===7?1118:kind===4?1136:kind===5?1114:[1100,1104,1077,1079,1088,1088][kind],top=kind===4?forecastGeometry(h).body:[371,355,379,364,465,389,343,462][kind],bottom=kind===4?forecastGeometry(h).foot-20:h-[260,photo?303:260,195,254,331,225,115,136][kind]
  let entries=[],y=0,lh=Math.round(+d.gap*sz),margin=Math.ceil(sz*.8)
  pages=[]
  function push(){if(entries.length)pages.push({entries,height:y});entries=[];y=0}
@@ -655,35 +655,35 @@ function draw(i){
  if(canvas.height!==h)canvas.height=h
  c.clearRect(0,0,1200,h);c.lineCap='round';c.lineJoin='round'
  ;(signatureTheme?signaturePoster:[ticket,script,film,hybrid,forecast,limited,romcomDVD,schoolDVD][kind])(data,i,pages.length)
- let {entries,height}=pages[i],start=kind===4?forecastGeometry(h).body:[371,355,379,364,465,389,343,362][kind],end=kind===4?forecastGeometry(h).foot-20:h-[260,photo?303:260,195,254,331,225,115,104][kind]
+ let {entries,height}=pages[i],start=kind===4?forecastGeometry(h).body:[371,355,379,364,465,389,343,462][kind],end=kind===4?forecastGeometry(h).foot-20:h-[260,photo?303:260,195,254,331,225,115,136][kind]
  const offset=start+Math.max(0,window.placeText?.(end-start-height)??Math.min((end-start-height)*.5,kind>=4?18:entries.length>9?80:1e4))
  if(kind===6)(signatureTheme?signatureBubbles:dvdBubbles)(entries,offset,Math.round(+data.gap*sz))
  for(let ln of entries){
  let {x,y,who,first,chars,w}=ln;y+=offset
  const col=isBulletin()?'#332e35':[ticketThemes[ticketTheme].type,['#292623','#292623','#292623'],['#f8eadb','#ffdb81','#ffdb81'],colors[mood].type,skies[weather].type,collections[collection].type,editorialThemes[6].type,editorialThemes[7].type][kind][who]
  if(who){
- let name=speakerName(who),ac=who===1?burg:'#ab5376'
- if(kind===6&&first){const tint=editorialThemes[6].type[who];if(signatureTheme)oval(94,y,4,4,null,0,tint);else glitterStar(94,y,9,tint);label(name,113,y,24,'bold '+gothic,tint,'left',0,104)}
- if(kind===7&&first){const tint=editorialThemes[7].type[who];roundBox(79,y-17,124,34,9,who===1?'#d8effb':'#f2e1fd');label(name,141,y,23,'bold '+gothic,tint,'center',.1,110)}
+ let name=ln.name||speakerName(who),ac=who===1?burg:'#ab5376'
+ if(kind===6&&first){const tint=ln.ink||editorialThemes[6].type[who];if(signatureTheme)oval(94,y,4,4,null,0,tint);else glitterStar(94,y,9,tint);label(name,113,y,24,'bold '+gothic,tint,'left',0,104)}
+ if(kind===7&&first){const tint=ln.ink||editorialThemes[7].type[who];label(name,82,y,25,'bold '+gothic,tint,'left',0,106);line(198,y-14,198,y+14,tint+'66',2)}
 
  if(kind===5&&first){
- const p=collections[collection],tint=p.type[who]
+ const p=collections[collection],tint=ln.ink||p.type[who]
  star(91,y,7,tint);label(name,104,y,24,book,tint,'left',0,91)
  line(202,y-14,202,y+14,p.metal[2],1.6)
  }
- if(isBulletin()&&first){const tint=who===1?currentNews().accent:'#4b6ca3';label(who===1?'유진':'준희',88,y,sz-3,'bold '+gothic,tint,'left',.2,104)}
+ if(isBulletin()&&first){const tint=ln.ink||(who===1?currentNews().accent:'#4b6ca3');label(ln.name||(who===1?'유진':'준희'),88,y,sz-3,'bold '+gothic,tint,'left',.2,104)}
  if(kind===4&&first&&!isBulletin()){
- const tint=skies[weather].type[who]
+ const tint=ln.ink||skies[weather].type[who]
  star(91,y,6,tint);label(name,105,y,25,'bold '+gothic,tint,'left',0,104)
  }
  if(kind===3&&first){
- const tint=colors[mood].type[who]
+ const tint=ln.ink||colors[mood].type[who]
  at(130,y,0,()=>path('M-6 -8L7 0L-6 8Z','',0,tint))
  label(name,148,y,26,book,tint,'left',0,80)
  line(241,y-13,241,y+13,colors[mood].fine,1.6)
  }
  if(kind===0&&first){
- const p=ticketThemes[ticketTheme],tint=p.type[who];star(106,y,10,tint);label(name,122,y,27,book,tint,'left',0,82);line(219,y-14,219,y+14,p.trim+'aa')
+ const p=ticketThemes[ticketTheme],tint=ln.ink||p.type[who];star(106,y,10,tint);label(name,122,y,27,book,tint,'left',0,82);line(219,y-14,219,y+14,p.trim+'aa')
  }
  if(kind===1&&first){label(who===1?'SYNDROME':'OPAL',622,y-Math.round(sz*+data.gap)/2-18,28,'Type',ink,'center',2)}
  if(kind===2)x=600-w/2
@@ -943,10 +943,13 @@ function conditions(id){
  return [num('temp',0,-60,60),num('feels',1,-80,80),num('humid',2,0,100),num('rain',3,0,100),num('hour',4,0,23)]
 }
 // Illustration-first layouts retain the same forecast data and editor.
+function wxHeadline(temp,title,y,col,sub){
+ c.save();c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col;c.font='300 82px Pretendard, '+gothic;const t=temp+'°',w=c.measureText(t).width;c.fillText(t,84,y+28);c.fillStyle=sub;c.font='500 32px Pretendard, '+gothic;c.fillText(title,84+w+16,y+26,480);c.restore()
+}
 function forecastGeometry(height){
  if(isBulletin())return bulletinGeometry(height)
  const detail=$('newsData').checked
- const header=312
+ const header=286
  const inset=$('wxHourly').checked?210:105
  return {header,body:header+(detail?58:14),foot:height-inset,inset}
 }
@@ -1005,7 +1008,7 @@ function forecast(data,i,n){
  const paper=p.dark?p.sky[0]:'#fffdfc'
  const gl=c.createLinearGradient(0,0,0,h)
  gl.addColorStop(0,p.sky[0]+'55');gl.addColorStop(175/h,p.sky[0]+'0c')
- gl.addColorStop(315/h,paper+'dc');gl.addColorStop(440/h,paper+'f5')
+ gl.addColorStop(275/h,paper+'dc');gl.addColorStop(400/h,paper+'f5')
  gl.addColorStop(.84,paper+'ed');gl.addColorStop(1,paper+'8f')
  rect(0,0,1200,h,gl)
  // Header title remains part of the sky, no card or horizontal separator.
@@ -1015,13 +1018,12 @@ function forecast(data,i,n){
   c.save();c.globalAlpha=.95;wxIcon(p.icons[0],1004,140,4.1);c.restore()
   star(892,63,14,'#fff8e7');star(1129,228,17,'#fffdf8')
  }
- label('Last Sequence',88,42,25,'Italic',white,'left',0,370)
- label(data.date+'  ·  '+data.spec,88,77,20,gothic,white,'left',.3,480)
- label(temp+'°',78,171,149,'Arial',white,'left',-5,440)
- label(news[weather].title,88,269,44,'bold '+gothic,p.dark?white:color,'left',-.5,520)
+ label('Last Sequence',88,54,27,'Italic',white,'left',0,370)
+ label(data.date+'  ·  '+data.spec,88,94,19,gothic,white,'left',.4,480)
+ wxHeadline(temp,news[weather].title,176,white,white)
  // Tiny editorial logo at the edge of the art; further atmosphere extends through the text.
- label('Love Forecast',1120,288,46,'Script',p.dark?'#fff5f7':color,'right',0,410)
- if($('newsData').checked)label('체감 '+feels+'°   ·   습도 '+humidity+'%   ·   강수 '+rain+'%   ·   SYNC '+($('sync').value||'99.6')+'%',88,343,21,gothic,color,'left',0,1040)
+ label('Love Forecast',1120,272,46,'Script',p.dark?'#fff5f7':color,'right',0,410)
+ if($('newsData').checked)label('체감 '+feels+'°   ·   습도 '+humidity+'%   ·   강수 '+rain+'%   ·   SYNC '+($('sync').value||'99.6')+'%',88,282,19,gothic,color,'left',0,1040)
  if($('wxHourly').checked){
   // Optional compact strip, no individual boxes.
   for(let j=0;j<6;j++){let x=133+186*j;label(String((hour+j)%24).padStart(2,'0')+'시',x,g.foot+24,19,gothic,color);wxIcon(p.icons[j],x,g.foot+61,.64,!!p.dark);label((temp+p.deltas[j])+'°',x,g.foot+99,22,'Arial',color)}
@@ -1224,7 +1226,7 @@ function limited(d,i,n){
 let wxPoster='bulletin',posterNotes={}
 function currentNews(){const base=news[weather];return {...base,...(posterNotes[weather]||{})}}
 function isBulletin(){return kind===4&&wxPoster==='bulletin'}
-function bulletinGeometry(height){return {body:$('newsData').checked?370:326,foot:height-112}}
+function bulletinGeometry(height){return {body:$('newsData').checked?308:284,foot:height-112}}
 function newsImageShape(ctx,id,w,t){
  const x=w*.64,y=t*.33,r=Math.min(w,t)*.43
  ctx.fillStyle='#141414';ctx.strokeStyle='#141414';ctx.lineCap='round'
@@ -1240,7 +1242,7 @@ function newsImageShape(ctx,id,w,t){
 }
 let halftoneCache=null
 function halftone(p){
- const w=710,ht=Math.min(660,Math.round(h*.43)),x0=490,y0=0
+ const w=710,ht=Math.min(560,Math.round(h*.335)),x0=490,y0=0
  const pitch=Number($('dotSize').value),strength=Number($('dotOpacity').value)/100,fade=Number($('dotFade').value)/100
  const key=[h,photo?.src||'',weather,p.accent,pitch,strength,fade,$('wxZoom').value,$('xpos').value,$('ypos').value,$('wxFit').value].join('|')
  if(halftoneCache?.key===key){c.drawImage(halftoneCache.image,x0,y0);return}
@@ -1295,11 +1297,10 @@ function bulletin(data,i,n){
  }
  oval(17.5,marker,7,7,null,0,a);oval(17.5,marker,2.3,2.3,null,0,'#fff')
  // Masthead and oversized temperature, kept out of the prose column.
- label('롬팔 일기예보',88,45,25,'bold '+gothic,d,'left',-.5,250)
- label(data.date+'  /  '+data.spec,88,82,20,gothic,d,'left',.15,480)
- label(temp+'°',78,181,179,'bold Arial','#29232c','left',-8,480)
- label(p.title,88,292,47,'bold '+gothic,d,'left',-1.4,580)
- if($('newsData').checked)label('체감 '+feels+'°   ·   습도 '+humidity+'%   ·   강수 '+rain+'%   ·   SYNC '+($('sync').value||'99.6')+'%',88,337,21,gothic,d,'left',0,1040)
+ label('롬팔 일기예보',88,60,24,'bold '+gothic,d,'left',-.5,250)
+ label(data.date+'  /  '+data.spec,88,100,19,gothic,d+'b8','left',.3,480)
+ wxHeadline(temp,p.title,184,d,d)
+ if($('newsData').checked)label('체감 '+feels+'°   ·   습도 '+humidity+'%   ·   강수 '+rain+'%   ·   SYNC '+($('sync').value||'99.6')+'%',88,250,19,gothic,d+'c8','left',0,1040)
  // Footer is an airy typographic weather forecast, not a boxed content panel.
  label(data.credit,88,g.foot+11,21,'Italic',d,'left',0,690)
  label('제'+data.scene+'호'+(n>1?'  ·  '+(i+1)+'/'+n:''),1136,g.foot+11,20,gothic,d,'right',.3,300)
@@ -1418,7 +1419,7 @@ function wetMemory(d,i,n){rainRoses(d,i,n)}
 
 </script><script>const editorialThemes={
  6:{type:['#2e2025','#b80d3e','#8b3b65'],accent:'#cf1744',mark:'#fbd1d9'},
- 7:{type:['#303d51','#217baa','#a65aa7'],accent:'#1599ce',mark:'#d4effc'}
+ 7:{type:['#26344f','#e0365a','#1f6fe0'],accent:'#1c62c9',mark:'#ffe98a'}
 }
 function roundBox(x,y,w,t,r,fill,stroke=null,lw=2){
  c.beginPath();c.roundRect(x,y,w,t,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}
@@ -1490,6 +1491,45 @@ function dvdPhoto(x,y,w,t){
 
  })
 }
+/* 로맨틱 코미디: 레이스 종이 + 유리 하트, 새틴 리본, 러브레터 */
+function rcGlassHeart(x,y,s,a,tone=0){
+ const [hi,mid,deep]=[['#ffd3de','#f0315f','#9c0733'],['#ffeef4','#ff8fb2','#dd3f72'],['#ffffff','#ffd0de','#f294b2']][tone]
+ at(x,y,a,()=>{
+  const p=rcHeartPath(),g=c.createRadialGradient(-38,-62,6,4,-8,148);g.addColorStop(0,hi);g.addColorStop(.34,mid);g.addColorStop(1,deep)
+  c.save();c.shadowColor='#6b06287a';c.shadowBlur=16;c.shadowOffsetY=8;c.fillStyle=g;c.fill(p);c.restore()
+  c.save();c.clip(p)
+  const low=c.createLinearGradient(0,10,0,90);low.addColorStop(0,'#ffffff00');low.addColorStop(1,'#ffffff55');path('M-90 0Q-50 62 0 84Q50 62 90 0Q46 58 0 62Q-46 58 -90 0Z','',0,low)
+  path('M-92 -44Q-90 -92 -52 -94Q-26 -92 -10 -72Q-44 -80 -60 -58Q-72 -40 -72 -18Q-90 -24 -92 -44Z','',0,'#ffffffb8')
+  at(48,-76,.42,()=>oval(0,0,19,7,null,0,'#ffffffa0'));c.restore()
+  c.lineWidth=2.4;c.strokeStyle='#ffffff8c';c.stroke(p)
+ },s)
+}
+function rcBow(x,y,s,a){
+ at(x,y,a,()=>{
+  const sat=(x0,x1)=>{const g=c.createLinearGradient(x0,-40,x1,40);[[0,'#ffffff'],[.25,'#ffc4d3'],[.48,'#fff6f8'],[.62,'#ffafc4'],[1,'#ee7f9d']].forEach(([k,v])=>g.addColorStop(k,v));return g}
+  c.save();c.shadowColor='#5c052366';c.shadowBlur=12;c.shadowOffsetY=7
+  path('M-6 4C-22 34 -40 58 -66 92L-40 88L-28 108C-14 74 -2 42 4 8Z','',0,sat(-60,0));path('M6 4C22 34 40 58 66 92L40 88L28 108C14 74 2 42 -4 8Z','',0,sat(60,0))
+  path('M-4 0C-30 -44 -86 -52 -96 -26C-104 -2 -92 34 -74 36C-48 36 -22 18 -4 4Z','',0,sat(-96,0));path('M4 0C30 -44 86 -52 96 -26C104 -2 92 34 74 36C48 36 22 18 4 4Z','',0,sat(96,0));c.restore()
+  path('M-10 0C-34 -20 -58 -26 -80 -20M-10 4C-34 6 -56 12 -72 24M10 0C34 -20 58 -26 80 -20M10 4C34 6 56 12 72 24','#c2426a66',2)
+  path('M-14 -2C-36 -26 -60 -34 -82 -30M14 -2C36 -26 60 -34 82 -30','#ffffff80',2.2)
+  roundBox(-15,-17,30,36,11,sat(-15,15));path('M-6 -13Q-10 1 -6 15M4 -14Q8 1 4 15','#c2426a80',1.6)
+ },s)
+}
+// 제목 글자 둘레 장식. 제목 길이에 맞춰 따라 움직인다
+function rcTitleTrim(){
+ const t=window.deckTitle?.()||'',w=t.split(/\s+/),k=Math.ceil(w.length/2),L=t?[w.slice(0,k).join(' '),w.slice(k).join(' ')]:['Romantic','Comedy!']
+ c.save();const wide=L.map(x=>{c.font=/[ㄱ-힣]/.test(x)?'700 90px Book, Batang, serif':'italic bold 112px Georgia, serif';return Math.min(660,c.measureText(x).width)*1.18});c.restore()
+ const a=76+wide[0],b=76+(wide[1]||0),y=L[1]?215:108,e=L[1]?b:a
+ // 글자 아래로 흐르는 리본 선
+ const x1=Math.max(330,Math.min(e+20,690)),m=92+(x1-92)*.52,yy=y+74
+ const sw=(col,lw,dy)=>path('M92 '+(yy+dy)+'C'+(m-150)+' '+(yy-20+dy)+' '+(m-90)+' '+(yy+16+dy)+' '+(m-26)+' '+(yy+3+dy)+'M'+(m+26)+' '+(yy+3+dy)+'C'+(m+90)+' '+(yy-14+dy)+' '+(m+130)+' '+(yy+14+dy)+' '+x1+' '+(yy-8+dy),col,lw)
+ sw('#9c0f3a55',3.4,3);sw('#fffaf5',3.4,0)
+ rcGlassHeart(m,yy+3,.2,-.06,0)
+ rcBow(60,46,.46,-.42)
+ rcGlassHeart(e+58,y+6,.36,.2,1);rcGlassHeart(e+112,y-42,.19,.42,2);if(L[1]&&a>b+90)rcGlassHeart(e+136,y+34,.13,-.2,0)
+ if(a<720){rcGlassHeart(Math.min(a+46,772),64,.22,-.28,2);star(Math.min(a+92,812),102,11,'#fff5e9')}
+ star(e+24,y+50,9,'#fff5e9');star(30,y-44,9,'#fff5e9');if(a<790)star(a+26,54,10,'#fff5e9');star(e+168,y-8,8,'#fff5e9')
+}
 function romcomDVD(d,i,n){
  const red='#cf1642',cherry='#a90d36',milk='#fffbf7',ink='#382229',foot=h-98
  // One continuous red-to-milk-to-red field: both ends meet in a bright reading area.
@@ -1535,6 +1575,7 @@ function romcomDVD(d,i,n){
  c.font='italic bold 112px Georgia, serif';c.fillStyle='#fffaf5';at(76,108,0,()=>c.fillText('Romantic',0,0,660),1.18,1)
  at(76,215,0,()=>c.fillText('Comedy!',0,0,665),1.18,1)
  c.restore()
+ rcTitleTrim()
  dvdPhoto(846,55,282,234)
  star(846,81,12,'#fff5e9');star(1122,241,11,'#fff4ed')
  // The copy is separated from the masthead, with its own room below the prose.
@@ -1570,59 +1611,117 @@ function schoolTalk(x,y,angle,icon){
   if(icon==='heart'){heart(0,0,1.01,blue);heart(0,-1,.8,pink)}
  })
 }
-function schoolDVD(d,i,n){
- const paper='#fdfeff',blue='#1599ce',ink='#34445b',foot=h-86
- rect(0,0,1200,h,paper)
- // Full-canvas powder blue and lavender washes: no rectangular header or fade edge.
- const washH=Math.min(h*.72,940)
- const sky=c.createLinearGradient(0,0,0,washH)
- sky.addColorStop(0,'#aee5f7');sky.addColorStop(.23,'#d2effa');sky.addColorStop(.52,'#eaf7fb');sky.addColorStop(.82,'#f9fcff');sky.addColorStop(1,paper)
- rect(0,0,1200,h,sky)
- rect(0,0,1200,h,grad(1160,75,660,[[0,'#e2d2f476'],[.45,'#e7d8f23b'],[1,'#e7d8f200']]))
- rect(0,0,1200,h,grad(30,h-65,570,[[0,'#bfe9f860'],[.45,'#d5eefb35'],[1,'#d5eefb00']]))
- rect(0,0,1200,h,grad(1180,h-40,490,[[0,'#e9dafa75'],[.55,'#efe4fa35'],[1,'#efe4fa00']]))
- for(const [x,y,rx,ry] of [[170,24,190,60],[410,80,200,64],[1110,15,175,65],[1047,293,260,110],[108,376,420,145]]){
-  at(x,y,0,()=>oval(0,0,1,1,null,0,grad(0,0,1,[[0,'#ffffffad'],[.54,'#ffffff55'],[1,'#ffffff00']])),rx,ry)
- }
- // Faded diary grid, extending into the reading field and tapering naturally.
- c.save();const gridTint=c.createLinearGradient(0,0,0,580)
- gridTint.addColorStop(0,'#ffffff72');gridTint.addColorStop(.5,'#ffffff30');gridTint.addColorStop(1,'#ffffff00')
- for(let x=792;x<1200;x+=24){c.strokeStyle=gridTint;c.lineWidth=1.5;c.beginPath();c.moveTo(x,0);c.lineTo(x,580);c.stroke()}
- for(let y=0;y<580;y+=24)line(780,y,1200,y,'rgba(255,255,255,'+(.44*(1-y/580))+')',1.5)
- c.restore()
- // Binding holes and a navy accent reminiscent of summer school uniforms.
- for(let y=64;y<Math.min(h-90,425);y+=55)oval(22,y,8,8,'#a5cadb',1.7,'#e9f6fa')
- for(let y=h-188;y<h-80;y+=55)oval(22,y,8,8,'#a5cadb',1.7,'#e9f6fa')
- at(95,46,-.035,()=>{
-  roundBox(-20,-19,262,39,12,'#ffe090','#fff',3)
-  label('AFTER SCHOOL',111,0,20,'bold '+gothic,'#795a36','center',1.5,242)
- })
- // White keyline and bright cyan display lettering with an offset navy-blue shadow.
- stickerText('LAST',75,136,96,-.032,'#29b7e7','#237db1',690)
- stickerText('SEQUENCE',73,232,92,-.032,'#29b7e7','#237db1',734)
- label(d.date+'   ·   EP. '+d.scene,1118,328,19,'bold '+gothic,'#5a8fad','right',.55,440)
- // A taped school photo, exactly the user's artwork when uploaded, never cast imagery.
- at(986,166,.10,()=>{
-  c.save();c.shadowColor='#32568b45';c.shadowBlur=15;c.shadowOffsetY=5;roundBox(-117,-111,234,230,5,'#fff');c.restore()
-  rect(-106,-100,212,181,'#c1eafb')
-  if(photo)drawPhoto(-106,-100,212,181)
-  else{
-   rect(-106,-100,212,181,grad(0,-60,205,[[0,'#f1fbff'],[1,'#addfed']]))
-   heart(-25,-8,4.2,'#fffafd');heart(-25,-8,3.75,'#eba2d0');glitterStar(48,-23,32,'#ffe18d','#fff');star(6,35,20,'#fff')
-  }
-  label('SCHOOL DAYS',0,100,16,'bold '+gothic,'#446e89','center',1,210)
- })
- at(966,54,-.09,()=>{rect(-55,-10,110,28,'#ffde89d4');for(let j=-50;j<55;j+=13)line(j,-8,j-15,18,'#fff4d079',2)})
- // Leave the writing field bright and uncluttered.
- const footerWash=c.createLinearGradient(0,foot-31,0,h)
- footerWash.addColorStop(0,'#dceffc00');footerWash.addColorStop(.6,'#dceffcaa');footerWash.addColorStop(1,'#dceffc70')
- rect(0,foot-31,1200,h-foot+31,footerWash)
- at(83,foot+33,-.04,()=>{roundBox(-8,-21,120,43,8,'#168fbc');label('DVD',52,0,23,'bold '+gothic,'#fff','center',.8,100)})
- label(d.spec,224,foot+21,23,'bold '+gothic,ink,'left',.2,343)
- label(d.credit,224,foot+47,18,'Italic','#5279a9','left',.2,580)
- label('EP. '+d.scene+'    /    '+String(i+1).padStart(2,'0')+' OF '+String(n).padStart(2,'0'),1121,foot+33,19,'bold '+gothic,blue,'right',.3,390)
+/* 학생방: 한여름 하늘 아래 모눈종이. 하늘과 풀밭은 한 번만 계산해서 재사용 */
+let schoolSky=null,schoolField=null
+function schoolScene(){
+ if(schoolSky)return schoolSky
+ const w=1200,t=900,cv=document.createElement('canvas');cv.width=w;cv.height=t
+ const g=cv.getContext('2d'),im=g.createImageData(w,t),r=rng(77),P=new Uint8Array(512),V=new Float32Array(256)
+ for(let i=0;i<256;i++){P[i]=i;V[i]=r()}
+ for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1)),q=P[i];P[i]=P[j];P[j]=q}for(let i=0;i<256;i++)P[i+256]=P[i]
+ const noise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),X=xi&255,Y=yi&255,a=V[P[P[X]+Y]],b=V[P[P[X+1&255]+Y]],q=V[P[P[X]+(Y+1&255)]],d=V[P[P[X+1&255]+(Y+1&255)]];return a+(b-a)*u+(q-a)*v+(a-b-q+d)*u*v}
+ const fbm=(x,y)=>noise(x,y)*.5+noise(x*2.1+7,y*2.1+3)*.28+noise(x*4.3+1,y*4.3+9)*.15+noise(x*8.7+5,y*8.7+2)*.07
+ // 뭉게구름: 공 여러 개를 쌓아 빛을 비춘다
+ const banks=[[1010,470,420,250,30,1],[430,520,360,120,24,.94],[90,540,260,170,20,.96],[700,330,120,36,9,.85]].map(([cx,by,rx,up,n,al])=>{
+  const S=[];for(let i=0;i<n*3;i++){const u=(r()*2-1),e=Math.sqrt(1-u*u*.92),v=Math.pow(r(),.8)*e;S.push([cx+u*rx,by-v*up,(20+up*.30*e*(1-.45*v))*(.75+r()*.55),r()*.5])}
+  return {S,al,by,x0:cx-rx-110,x1:cx+rx+110,y0:by-up-110,y1:by+110,up}})
+ const L=[.52,-.68,.52]
+ for(let y=0;y<t;y++){
+  const k=Math.min(1,y/620),kk=Math.pow(k,.8)
+  const r0=30+kk*168,g0=122+kk*108,b0=232+kk*22
+  for(let x=0;x<w;x++){
+   let R=r0,G=g0,B=b0
+   for(let q=banks.length-1;q>=0;q--){const b=banks[q];if(x<b.x0||x>b.x1||y<b.y0||y>b.y1)continue
+    const n1=fbm(x*.022,y*.022),n2=fbm(x*.022+40,y*.022+40),X=x+(n1-.5)*62,Y=y+(n2-.5)*54
+    let z=-1,nx=0,ny=0,nz=1,edge=0
+    for(const s of b.S){const dx=X-s[0],dy=Y-s[1],rr=s[2]*s[2],d=dx*dx+dy*dy;if(d<rr){const hh=Math.sqrt(rr-d),zz=hh+s[3]*s[2];if(hh>edge)edge=hh;if(zz>z){z=zz;nx=dx/s[2];ny=dy/s[2];nz=hh/s[2]}}}
+    if(z<0)continue
+    const low=Math.max(0,Math.min(1,(Y-(b.by-b.up*.42))/(b.up*.42+60)))
+    let l=.5+.5*(nx*L[0]+ny*L[1]+nz*L[2])+(n1-.5)*.35;l=Math.max(0,Math.min(1,(l-.28)*1.75));l*=1-low*.42
+    let a=Math.min(1,edge/13)*b.al;a*=1-Math.max(0,Math.min(1,(Y-b.by+6)/62))
+    const cr=158+l*97,cg=192+l*63,cb=238+l*17
+    R+=(cr-R)*a;G+=(cg-G)*a;B+=(cb-B)*a
+   }
+   const i=(y*w+x)*4;im.data[i]=R;im.data[i+1]=G;im.data[i+2]=B;im.data[i+3]=255
+  }}
+ g.putImageData(im,0,0)
+ // 비행운과 햇빛
+ {const u=g.createLinearGradient(742,28,470,107);u.addColorStop(0,'#ffffffe0');u.addColorStop(1,'#ffffff00');g.fillStyle=u;g.beginPath();g.moveTo(743,27);g.lineTo(470,101);g.lineTo(474,115);g.closePath();g.fill()}
+ const sun=g.createRadialGradient(1130,10,0,1130,10,760);sun.addColorStop(0,'#fff6d0');sun.addColorStop(.12,'#fff0b8b0');sun.addColorStop(.45,'#ffeeb038');sun.addColorStop(1,'#ffeeb000')
+ g.globalCompositeOperation='screen';g.fillStyle=sun;g.fillRect(0,0,w,t);g.globalCompositeOperation='source-over'
+ return schoolSky=cv
 }
-
+function schoolGrass(){
+ if(schoolField)return schoolField
+ const cv=document.createElement('canvas');cv.width=2400;cv.height=520;const g=cv.getContext('2d');g.scale(2,2);const r=rng(41)
+ const top=(x,k)=>[96,118,150][k]+Math.sin(x/210+k*1.9)*[15,12,8][k]+Math.sin(x/83+k)*4
+ for(let k=0;k<3;k++){
+  const f=g.createLinearGradient(0,80,0,260);[['#a9e07a','#6cc56a'],['#7fd061','#3fa85c'],['#57b956','#1f8a50']][k].forEach((v,i)=>f.addColorStop(i,v))
+  g.fillStyle=f;g.beginPath();g.moveTo(0,260);for(let x=0;x<=1200;x+=8)g.lineTo(x,top(x,k));g.lineTo(1200,260);g.fill()
+  const col=[['#8fd468','#c3ee8e'],['#5cbb58','#a4e27a'],['#35a054','#86d46c']][k]
+  for(let i=0;i<950;i++){const x=r()*1200,y=top(x,k)+r()*r()*(k===2?110:34)+2,s=9+r()*(12+k*5),b=(r()-.5)*11;g.strokeStyle=col[r()>.55?1:0];g.globalAlpha=.5+r()*.5;g.lineWidth=1.1+r()*1.3;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+b*.3,y-s*.6,x+b,y-s);g.stroke()}
+  g.globalAlpha=1
+ }
+ for(let i=0;i<46;i++){const x=r()*790,y=168+r()*78,s=3.2+r()*2.4;g.fillStyle='#fff';for(let k=0;k<6;k++){const a=k*1.047+i;g.beginPath();g.ellipse(x+Math.cos(a)*s,y+Math.sin(a)*s*.8,s*.75,s*.5,a,0,7);g.fill()}g.fillStyle='#ffd23e';g.beginPath();g.arc(x,y,s*.55,0,7);g.fill()}
+ return schoolField=cv
+}
+function nameTag(x,y,a,t){
+ at(x,y,a,()=>{
+  c.save();c.shadowColor='#1c3a6455';c.shadowBlur=9;c.shadowOffsetY=4;roundBox(0,-24,146,48,6,'#22408a');c.restore()
+  c.save();c.setLineDash([5,4]);c.strokeStyle='#9db5ee';c.lineWidth=1.3;c.strokeRect(6,-18,134,36);c.restore()
+  label(t,75,1,25,'bold '+gothic,'#ffffff','center',5,120)
+ })
+}
+function schoolTape(x,y,a,w,col){at(x,y,a,()=>{c.save();c.globalAlpha=.88;rect(-w/2,-17,w,34,col);c.globalAlpha=.45;c.beginPath();c.rect(-w/2,-17,w,34);c.clip();for(let j=-w/2-10;j<w/2+16;j+=14)line(j,-17,j-12,17,'#ffffff',2.4);c.restore()})}
+function schoolTitle(){
+ const t=(window.deckTitle?.()||'LAST SEQUENCE').trim(),big=/^[\x20-\x7e]+$/.test(t)?t.toUpperCase():t,ws=big.split(/\s+/)
+ let lines=[big]
+ if(ws.length>1){let best=1e9;for(let k=1;k<ws.length;k++){const a=ws.slice(0,k).join(' '),b=ws.slice(k).join(' '),m=Math.max(a.length,b.length);if(m<best){best=m;lines=[a,b]}}}
+ const ko=/[ㄱ-힣]/.test(t),wt=ko?'italic 700 ':'italic 900 ',fam='px Pretendard, '+gothic
+ let s=lines.length>1?(ko?116:122):132
+ c.save();for(;s>40;s-=2){c.font=wt+s+fam;if(Math.max(...lines.map(l=>c.measureText(l).width))<=655)break}c.restore()
+ const gap=s*(ko?1.13:.97),y0=246-(lines.length-1)*gap/2
+ for(const pass of [0,1,2])lines.forEach((l,k)=>at(70,y0+k*gap,-.05,()=>{
+  c.font=wt+s+fam;c.textAlign='left';c.textBaseline='middle';c.lineJoin='round'
+  if(pass===0){c.shadowColor='#0b3f8f66';c.shadowBlur=16;c.shadowOffsetY=9;c.lineWidth=ko?20:18;c.strokeStyle='#ffffff';c.strokeText(l,0,0,700)}
+  if(pass===1){c.lineWidth=ko?4:6;c.strokeStyle='#1463c4';c.strokeText(l,0,0,700)}
+  if(pass===2){c.fillStyle='#25b4f2';c.fillText(l,0,0,700)}
+ }))
+}
+function schoolDVD(d,i,n){
+ const sky=schoolScene(),field=schoolGrass(),top=430,foot=h-88
+ rect(0,0,1200,h,'#c9e8fe');c.drawImage(sky,0,0,1200,900)
+ {const f=c.createLinearGradient(0,760,0,900);f.addColorStop(0,'#c9e8fe00');f.addColorStop(1,'#c9e8fe');rect(0,760,1200,142,f)}
+ c.drawImage(field,0,h-240,1200,260)
+ // 모눈종이
+ at(600,(top+foot)/2,0,()=>{
+  const W=1128,T=foot-top
+  c.save();c.shadowColor='#0d4a8a4d';c.shadowBlur=26;c.shadowOffsetY=10;roundBox(-W/2,-T/2,W,T,10,'#fdfeff');c.restore()
+  c.save();c.beginPath();c.roundRect(-W/2,-T/2,W,T,10);c.clip()
+  for(let x=-W/2+36;x<W/2;x+=36)line(x,-T/2,x,T/2,'#dcebfa',1)
+  for(let y=-T/2+36;y<T/2;y+=36)line(-W/2,y,W/2,y,'#dcebfa',1)
+  c.restore()
+ })
+ schoolTitle()
+ at(72,72,-.05,()=>{c.save();c.shadowColor='#0b3f8f45';c.shadowBlur=9;c.shadowOffsetY=5;roundBox(-4,-27,270,54,27,'#fff');c.restore();roundBox(1,-22,260,44,22,'#ffe14d');label('AFTER SCHOOL',131,1,22,'bold '+gothic,'#1a4fa8','center',1.6,236)})
+ // 테이프로 붙인 폴라로이드
+ at(966,254,.085,()=>{
+  c.save();c.shadowColor='#0c356a70';c.shadowBlur=22;c.shadowOffsetY=10;roundBox(-143,-152,286,326,5,'#fff');c.restore()
+  if(photo)drawPhoto(-126,-135,252,250)
+  else{
+   c.save();c.beginPath();c.rect(-126,-135,252,250);c.clip();c.drawImage(sky,560,130,470,466,-126,-135,252,250);c.drawImage(field,700,150,700,300,-126,28,252,108)
+   c.save();c.shadowColor='#7a1d3d45';c.shadowBlur=10;c.shadowOffsetY=5;heart(-12,-14,5.1,'#ffffff');c.restore();heart(-12,-14,4.4,'#ff6488');heart(-37,-32,.9,'#ffb3c5');glitterStar(66,-52,30,'#ffe14d','#fff');c.restore()
+  }
+  label(d.date+'  EP.'+d.scene,0,145,24,'bold '+gothic,'#1f4b92','center',.8,250)
+ })
+ schoolTape(950,98,-.05,132,'#ffe14d')
+ // 명찰
+ const who=k=>({'신드롬':'성유진','오팔':'이준희'}[speakerName(k)]||speakerName(k))
+ nameTag(70,foot-2,-.045,who(1));nameTag(228,foot+6,.035,who(2))
+ const info=[d.spec,d.credit].filter(Boolean).join('  ·  ')
+ c.save();c.shadowColor='#0b4a2c99';c.shadowBlur=8;label(info,1128,h-36,23,'bold '+gothic,'#ffffff','right',.3,560);c.restore()
+ if(n>1){roundBox(1036,foot-24,100,42,21,'#ffe14d','#fff',4);label((i+1)+' / '+n,1086,foot-2,22,'bold '+gothic,'#1a4fa8','center',.5,84)}
+}
 </script><script>// Three independent pair identities; the existing editorial layout and PNG/ZIP engine are shared.
 const signatureThemes={
  firewater:{tag:'FIRE / WATER',title:'Where fire meets water.',type:['#f4edf5','#ffc0c6','#bcd8ff'],accent:'#a34266',mark:'#68445f',base:'#211c30',bubble:['#513044','#29384d'],edge:['#c46a81','#718db7'],light:'#f7ecf2'},
@@ -1792,7 +1891,7 @@ if(signatureTheme)Object.assign(initial,{scene:"024",date:"08.24",spec:signature
 // Preserve the original highlighted passages when upgrading saved drafts.
 initial.story=initial.story.replace(/\*\*/g,'==')
 document.body.className=mode
-if(kind>=6){document.body.style.setProperty('--wine',editorialThemes[kind].accent);document.body.style.setProperty('--pink',editorialThemes[kind].mark+'66');$('stage').style.backgroundColor=editorialThemes[kind].mark+'65'}
+if(kind>=6){document.body.style.setProperty('--wine',editorialThemes[kind].accent);document.body.style.setProperty('--pink',kind===7?'#e6f2fd':editorialThemes[kind].mark+'66');$('stage').style.backgroundColor=kind===7?'#cfe7fa':editorialThemes[kind].mark+'65'}
 document.querySelector('nav a[href="?style='+mode+'"]').setAttribute('aria-current','page')
 if(['script','film'].includes(new URLSearchParams(location.search).get('style'))){const u=new URL(location.href);u.searchParams.set('style','limited');history.replaceState(null,'',u)}
 $('dvdNames').hidden=kind<6
@@ -2095,11 +2194,11 @@ if(kind===0){
 
 </script><script>(()=>{
 const DEF = {auto:false, track:0, para:.8, indent:0, align:'left', wrap:'char', custom:false,
-  hOn:false, hMode:'under', hPage:'all', hCode:'', hZoom:100, hTop:220, hFoot:150, hInk0:'#2f272b', hInk1:'#a02a48', hInk2:'#76498a', ink0:'', ink1:'', ink2:'', place:[0, 3, 7].includes(kind) ? 'mid' : 'top'}
+  hOn:false, hMode:'under', hPage:'all', hCode:'', hZoom:100, hTop:220, hFoot:150, hInk0:'#2f272b', hInk1:'#a02a48', hInk2:'#76498a', ink0:'', ink1:'', ink2:'', title:'', place:[0, 3, 7].includes(kind) ? 'mid' : 'top'}
 const exKey = key + '-extras', allKey = 'lastSequence-extras', boxKey = 'lastSequence-box'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
-let ex = {...DEF, ...read(exKey, {})}, all = {scale:1, carry:false, ink:'#c2315a', ...read(allKey, {})}
+let ex = {...DEF, ...read(exKey, {})}, all = {scale:1, carry:false, ink:'#c2315a', cast:[], ...read(allKey, {})}
 let fontName = '', lastDrawn = 0
 const css = document.createElement('style')
 css.textContent = `
@@ -2158,7 +2257,15 @@ window.bodyFont = (who, bold, slant) => {
   const f = base.bodyFont(who, bold, slant)
   return ex.custom && fontName ? f.slice(0, f.indexOf('px ') + 3) + 'LSCustom, ' + gothic : f
 }
+const castOf = n => all.cast.find(a => a.name === n)
+const typedName = p => { const t = p.replace(/[:：|｜]/g, '').trim(); return /^[a-z]+$/i.test(t) || t === '신드롬' || t === '오팔' ? '' : t }
 window.speakerMatch = raw => {
+  const own = raw.match(/^\s*([^:：|｜\n]{1,14}?)\s*[:：|｜](?![|｜])\s*/), p = own && castOf(own[1])
+  if (p) return {who:1 + all.cast.indexOf(p) % 2, prefix:own[0], name:p.name, color:p.color}
+  const r = findSpeaker(raw)
+  return r && {...r, name:typedName(r.prefix)}
+}
+const findSpeaker = raw => {
   const m = raw.match(/^(\s*[^|｜:：\n]{1,14}?)\s*[|｜](?![|｜])\s*/)
   if (m) { const r = base.speakerMatch(m[1] + ': '); if (r) return {who:r.who, prefix:m[0]} }
   return base.speakerMatch(raw)
@@ -2168,8 +2275,8 @@ window.layout = () => {
   h = kind === 4 ? Math.max(1500, +d.ratio) : +d.ratio; sz = +d.size
   const left = [100,143,123,121,88,86,78,82][kind], right = [1100,1104,1077,1079,1136,1114,1106,1118][kind]
   const g = kind === 4 ? forecastGeometry(h) : null
-  const top0 = g ? g.body : [371,355,379,364,0,389,343,362][kind]
-  const foot0 = g ? h - g.foot + 20 : [260, photo ? 303 : 260, 195, 254, 0, 225, 115, 104][kind]
+  const top0 = g ? g.body : [371,355,379,364,0,389,343,462][kind]
+  const foot0 = g ? h - g.foot + 20 : [260, photo ? 303 : 260, 195, 254, 0, 225, 115, 136][kind]
   const top = full() ? ex.hTop : top0, foot = full() ? ex.hFoot : foot0
   const room = (ex.auto ? MAX : h) - foot - top
   const lh = Math.round(+d.gap * sz), margin = Math.ceil(sz * ex.para), memo = new Map()
@@ -2232,7 +2339,7 @@ window.layout = () => {
           if (rest.length) { chars = rest; w = rest.reduce((s, q) => s + q.cw, 0); fresh = false }
         }
         if (fresh && blank) continue
-        const ink = color || ex[(full() ? 'hInk' : 'ink') + who], styled = under || strike || censor || ink
+        const ink = color || match?.color || ex[(full() ? 'hInk' : 'ink') + who], styled = under || strike || censor || ink
         chars.push({ch:styled ? {under, strike, censor, color:ink, text:ch, cw, toString:() => ch} : ch, raw:ch, cw, mark, bold, slant})
         w += cw; fresh = false
       }
@@ -2248,7 +2355,7 @@ window.layout = () => {
     for (const ln of lines) {
       if (y + lh + (first ? tag : 0) > room) { push(); first = true }
       if (first) y += tag
-      entries.push({...ln, who, x, first, y:y + lh / 2}); y += lh; first = false
+      entries.push({...ln, who, name:match?.name, ink:match?.color || ex[(full() ? 'hInk' : 'ink') + who], x, first, y:y + lh / 2}); y += lh; first = false
     }
   }
   push()
@@ -2258,13 +2365,30 @@ window.layout = () => {
 }
 c.fillText = function (t, x, y, ...rest) {
   const put = CanvasRenderingContext2D.prototype.fillText
-  if (inBody && typeof t === 'string') { const who = t === speakerName(1) || t === '유진' ? 1 : t === speakerName(2) || t === '준희' ? 2 : 0; const v = who && ex[(full() ? 'hInk' : 'ink') + who]; if (v) this.fillStyle = v }
+  if (inHead && ex.title.trim() && typeof t === 'string') { const v = retitle(t, y); if (v !== null) return putTitle(this, v, x, y, rest[0]) }
+  if (inBody && typeof t === 'string') { const who = whoIs(t), v = castOf(t)?.color || who && ex[(full() ? 'hInk' : 'ink') + who]; if (v) this.fillStyle = v }
   if (!t || typeof t !== 'object') return put.call(this, t, x, y, ...rest)
   if (t.color) this.fillStyle = t.color
   if (t.censor) return this.fillRect(x, y - sz * .45, t.cw + .5, sz * .94)
   put.call(this, t.text, x, y)
   if (t.under) this.fillRect(x, y + sz * .54, t.cw + .5, Math.max(1.5, sz * .05))
   if (t.strike) this.fillRect(x, y - sz * .02, t.cw + .5, Math.max(1.5, sz * .05))
+}
+let inHead = false
+window.deckTitle = () => ex.title.trim()
+// 디자인마다 박혀 있던 큰 제목만 골라 바꾸기 (아래쪽 하단 문구는 그대로)
+function retitle(t, y) {
+  const v = ex.title.trim()
+  if (t === '롬팔 일기예보' || (t === 'Last Sequence' && y < h * .4)) return v
+  if (t !== 'Romantic' && t !== 'Comedy!') return null
+  const w = v.split(/\s+/), k = Math.ceil(w.length / 2)
+  return (t === 'Romantic' ? w.slice(0, k) : w.slice(k)).join(' ')
+}
+function putTitle(g, v, x, y, max = 9999) {
+  const f = g.font, size = +f.match(/([\d.]+)px/)[1]
+  const as = z => { g.font = /[ㄱ-힣]/.test(v) && size > 90 ? '700 ' + z * .8 + 'px Book, Batang, serif' : f.replace(/[\d.]+px/, z + 'px') }
+  let z = size; as(z); const w = g.measureText(v).width; if (w > max) as(z *= max / w)
+  CanvasRenderingContext2D.prototype.fillText.call(g, v, x, y)
 }
 window.placeText = room => ex.place === 'mid' ? (kind >= 4 ? room * .46 : undefined) : (kind >= 4 ? undefined : Math.min(room * .5, 18))
 window.draw = i => { lastDrawn = i; if (pages[i]?.h) h = pages[i].h; base.draw(i); inBody = false; if (ex.hMode === 'over' && hShow(i)) lay(i) }
@@ -2466,7 +2590,7 @@ document.querySelector('aside footer').before(make(`<section id="xhtml"><h2>HTML
 <div id="hFull"><div class="row"><label for="hTop">글 위 여백</label><input type="range" id="hTop" min="40" max="900" step="10"><output id="hTopVal"></output></div>
 <div class="row"><label for="hFoot">아래 여백</label><input type="range" id="hFoot" min="40" max="900" step="10"><output id="hFootVal"></output></div>
 <div class="row"><span>글자색</span><div class="hInks"><label>지문<input type="color" class="xink" id="hInk0"></label><label>화자 1<input type="color" class="xink" id="hInk1"></label><label>화자 2<input type="color" class="xink" id="hInk2"></label></div></div></div>
-<details class="xbox"><summary>쓰는 법</summary><p class="hint">종이는 가로 1200px이에요. 작게 만든 코드는 배율을 올려 맞추면 돼요.</p><p class="hint">{{쪽}} {{전체}} {{날짜}} {{장면}} {{좌석}} {{문구}}를 적으면 그 자리에 값이 들어가요.</p><p class="hint">font-family에 Script, Italic, Roman, Pretendard를 적으면 발췌기 글꼴을 쓸 수 있어요.</p><p class="hint">자바스크립트와 외부 주소 그림은 이미지에 안 들어가요. 그림은 ‘그림 넣기’로 올려 주세요.</p></details>
+<details class="xbox"><summary>쓰는 법</summary><p class="hint">종이는 가로 1200px이에요. 작게 만든 코드는 배율을 올려 맞추면 돼요.</p><p class="hint">{{쪽}} {{전체}} {{날짜}} {{장면}} {{좌석}} {{문구}} {{제목}}을 적으면 그 자리에 값이 들어가요.</p><p class="hint">font-family에 Script, Italic, Roman, Pretendard를 적으면 발췌기 글꼴을 쓸 수 있어요.</p><p class="hint">자바스크립트와 외부 주소 그림은 이미지에 안 들어가요. 그림은 ‘그림 넣기’로 올려 주세요.</p></details>
 </div></section>`))
 css.textContent += `
 #hCode{margin-top:10px;border:1px solid #ded6d9;border-radius:8px;background:#fff;font:13px/1.6 ui-monospace,Consolas,monospace;letter-spacing:0;height:230px;tab-size:2}
@@ -2481,7 +2605,7 @@ function full() { return ex.hOn && ex.hMode === 'full' && !!ex.hCode.trim() }
 function hShow(i) { return ex.hOn && !!ex.hCode.trim() && (ex.hMode === 'full' || ex.hPage === 'all' || i === (ex.hPage === 'first' ? 0 : pages.length - 1)) }
 function hKey(i) {
   const d = getData()
-  return JSON.stringify([ex.hCode, pages[i]?.h || h, ex.hZoom, imgTurn, i + 1, pages.length, d.date, d.scene, d.spec, d.credit])
+  return JSON.stringify([ex.hCode, pages[i]?.h || h, ex.hZoom, imgTurn, i + 1, pages.length, d.date, d.scene, d.spec, d.credit, ex.title])
 }
 const asData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b) })
 const faces = new Map()
@@ -2503,7 +2627,7 @@ async function face64(name) {
 async function rasterize(i) {
   const d = getData(), z = ex.hZoom / 100, H = pages[i]?.h || h, w = 1200 / z, t = H / z
   const safe = s => String(s ?? '').replace(/[&<>"]/g, q => '&#' + q.charCodeAt(0) + ';')
-  const vals = {쪽:i + 1, 전체:pages.length, 날짜:d.date, 장면:d.scene, 좌석:d.spec, 문구:d.credit}
+  const vals = {쪽:i + 1, 전체:pages.length, 날짜:d.date, 장면:d.scene, 좌석:d.spec, 문구:d.credit, 제목:ex.title.trim() || 'Last Sequence'}
   const code = ex.hCode.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (all, k) => imgs[k] || (k in vals ? safe(vals[k]) : all))
   const doc = new DOMParser().parseFromString(code, 'text/html')
   doc.querySelectorAll('script,link,meta,base,title,iframe,object,embed').forEach(e => e.remove())
@@ -2544,7 +2668,7 @@ for (const n of ['ticket', 'script', 'film', 'hybrid', 'forecast', 'limited', 'r
   if (typeof own !== 'function') continue
   window[n] = (d, i, t) => {
     if (full()) { rect(0, 0, 1200, h, '#ffffff'); lay(i); inBody = true; return }
-    own(d, i, t)
+    inHead = true; try { own(d, i, t) } finally { inHead = false }
     if (ex.hMode === 'under' && hShow(i)) lay(i)
     inBody = true
   }
@@ -2554,6 +2678,8 @@ for (const n of ['dvdBubbles', 'signatureBubbles']) {
   if (typeof own === 'function') window[n] = (...a) => { if (!full()) own(...a) }
 }
 function hPaint() {
+  if ($('xtitle').value !== ex.title) $('xtitle').value = ex.title
+  $('xtitle').placeholder = isBulletin() ? '롬팔 일기예보' : kind === 6 && !signatureTheme ? 'Romantic Comedy!' : 'Last Sequence'
   const own = themeTone().type
   for (const i of [0, 1, 2]) $('ink' + i).value = ex['ink' + i] || own[i].slice(0, 7)
   $('inkOff').hidden = !(ex.ink0 || ex.ink1 || ex.ink2); $('inkRow').hidden = full()
@@ -2713,7 +2839,7 @@ function cleanLog(src, opt) {
       const head = s.replace(/\*\*/g, '').replace(/[:：|｜]\s*$/, '').trim()
       if (whoIs(head)) { host = whoIs(head); continue }
       const mark = s.match(/^\*\*([^*]{1,14})\*\*\s*[:：|｜]?\s*(?=["“])/) || s.match(/^\*\*([^*:：]{1,14})[:：]?\*\*\s*[:：|｜]?\s*/)
-      if (mark && whoIs(mark[1])) s = mark[1] + ': ' + s.slice(mark[0].length)
+      if (mark && (whoIs(mark[1]) || castOf(mark[1].trim()))) s = mark[1] + ': ' + s.slice(mark[0].length)
       const hit = speakerMatch(s)
       let who = hit?.who || 0
       if (hit) s = s.slice(hit.prefix.length)
@@ -2724,20 +2850,21 @@ function cleanLog(src, opt) {
         parts.push([s.slice(last, m.index), 0], [m[0], 1]); last = m.index + m[0].length
       }
       parts.push([s.slice(last), 0])
-      if (who && parts.length === 1) { items.push({text:s, who}); continue }
+      const name = hit?.name
+      if (who && parts.length === 1) { items.push({text:s, who, name}); continue }
       const rest = parts.filter(p => !p[1]).map(p => p[0]).join(' ')
       const he = /(?:신드롬|유진)(?:이가|이|가|은|는)(?![가-힣])|(?<![가-힣])그(?:가|는)(?![가-힣])/.test(rest), she = /(?:오팔|준희)(?:이|가|은|는)(?![가-힣])|(?<![가-힣])그녀(?:가|는)(?![가-힣])/.test(rest)
       const guess = who || (he !== she ? (he ? 1 : 2) : host)
       for (const [text, say] of parts) {
         const v = text.trim(); if (!v || /^[*_=]+$/.test(v)) continue
-        if (say) items.push({text:v, who:guess, ask:!who})
+        if (say) items.push({text:v, who:guess, ask:!who, name})
         else items.push({text:v, who:0})
       }
     }
   }
   return {items, gone}
 }
-const lineOf = it => (it.who ? LABEL[it.who] + ' | ' : '') + it.text
+const lineOf = it => (it.who ? (it.name || LABEL[it.who]) + ' | ' : '') + it.text
 let asks = []
 function setWho(row, who) {
   const lines = story.value.split('\n'), core = s => { const m = speakerMatch(s.trim()); return m ? s.trim().slice(m.prefix.length) : s.trim() }
@@ -2835,7 +2962,7 @@ function blogHTML(withPaper) {
       if (st.mark) css.push('background-color:' + mark)
       body += css.length ? `<span style="${css.join(';')}">${text}</span>` : text
     }
-    const ink = withPaper || who ? 'color:' + tone.type[who] + ';' : '', top = gapNext ? '3em' : '0'; gapNext = false
+    const ink = withPaper || who ? 'color:' + (m?.color || tone.type[who]) + ';' : '', top = gapNext ? '3em' : '0'; gapNext = false
     if (who) {
       const typed = m.prefix.replace(/[:：|｜]/g, '').trim(), name = /^[a-z]+$/i.test(typed) ? speakerName(who) : typed
       out += `<p style="margin:${top} 0 1em;padding:0 0 0 72px;text-indent:-72px;${ink}"><span style="display:inline-block;width:72px;text-indent:0;font-weight:700">${esc(name)} |</span>${body}</p>\n`
@@ -2856,9 +2983,55 @@ $('bCopy').onclick = () => {
   navigator.clipboard?.writeText(code).then(() => toast('HTML 코드로 복사했어. HTML 모드에 붙여 넣어 줘.'), () => toast('이 브라우저에서는 복사가 안 돼.'))
 }
 $('bView').onclick = () => show('<h2>블로그에서 보일 모습</h2>' + blogHTML($('bPaper').checked))
+$('scene').closest('section').querySelector('h2').after(make(`<label id="xtitleRow">제목<input id="xtitle" maxlength="40" autocomplete="off"></label>`))
+css.textContent += `#xtitleRow{display:block;margin-bottom:14px}`
+$('xtitle').oninput = e => { ex.title = e.target.value }
 $('bodyWeight').closest('.row').after(make(`<div class="row" id="inkRow"><span>글자색</span><div class="hInks"><label>지문<input type="color" class="xink" id="ink0"></label><label>유진<input type="color" class="xink" id="ink1"></label><label>준희<input type="color" class="xink" id="ink2"></label><button type="button" class="minor" id="inkOff" hidden>기본색</button></div></div>`))
 css.textContent += `#inkRow .hInks{flex-wrap:wrap;justify-content:flex-end;gap:8px 14px}#inkOff{margin:0}`
 for (const i of [0, 1, 2]) $('ink' + i).oninput = e => { ex['ink' + i] = e.target.value }
 $('inkOff').onclick = () => { ex.ink0 = ex.ink1 = ex.ink2 = ''; persist(); update() }
+/* ── 인물 ── */
+$('opal').after(make('<span id="castBar"></span>'))
+$('lBox').before(make(`<details class="xbox" id="cBox"><summary>인물 추가</summary>
+<div class="xpair xcast"><input id="cName" placeholder="이름" aria-label="인물 이름" maxlength="12" autocomplete="off"><input type="color" id="cColor" class="xink" aria-label="인물 색"><button type="button" class="xbtn" id="cAdd">추가</button></div>
+<ul class="xlist" id="cList"></ul></details>`))
+css.textContent += `#castBar{display:contents}#castBar button.more{color:var(--muted);background:none;border:1px dashed var(--edge)}
+.xpair.xcast{grid-template-columns:1fr 41px auto}.xcast .xink:not([type=range]),#cList .xink:not([type=range]){height:41px;width:41px;padding:4px;border:1px solid var(--edge);border-radius:8px;margin:0;cursor:pointer}
+#cList .xink:not([type=range]){height:28px;width:28px;padding:2px;border-radius:6px;flex:none}#cList li{gap:10px;padding:5px 2px}#cList span{flex:1;font-size:14px}`
+const TONES = ['#5f8a3a', '#8257c9', '#c9741f', '#1f8f86', '#b0457f', '#4a6076']
+function setName(name) {
+  const a = story.selectionStart, b = story.selectionEnd, t = story.value, from = t.lastIndexOf('\n', a - 1) + 1
+  let to = t.indexOf('\n', Math.max(a, b - 1)); if (to < 0) to = t.length
+  stamp = 0
+  story.setRangeText(t.slice(from, to).split('\n').map((s, i, all) => {
+    if (!s.trim() && all.length > 1) return s
+    const p = speakerMatch(s)?.prefix || '', rest = s.slice(p.length)
+    return p.replace(/[:：|｜]/g, '').trim() === name ? rest : name + ' | ' + rest
+  }).join('\n'), from, to, 'end')
+  story.focus(); changed()
+}
+function people() {
+  const bar = $('castBar'), ul = $('cList'); bar.replaceChildren(); ul.replaceChildren()
+  for (const p of [{name:'성유진', color:'#88273b'}, {name:'이준희', color:'#924f7c'}, ...all.cast]) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.style.color = p.color; b.style.background = p.color + '1f'; b.onclick = () => setName(p.name); bar.append(b)
+  }
+  const more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.textContent = '+ 인물'
+  more.onclick = () => { $('cBox').open = true; $('cName').focus() }; bar.append(more)
+  all.cast.forEach((p, i) => {
+    const li = document.createElement('li'), k = document.createElement('input'), n = document.createElement('span'), x = document.createElement('button')
+    k.type = 'color'; k.className = 'xink'; k.value = p.color; k.setAttribute('aria-label', p.name + ' 색'); k.oninput = () => { p.color = k.value; write(allKey, all); const b = bar.children[i + 2]; b.style.color = p.color; b.style.background = p.color + '1f' }
+    n.textContent = p.name; x.type = 'button'; x.className = 'xdel'; x.textContent = '삭제'; x.onclick = () => { all.cast.splice(i, 1); write(allKey, all); people(); changed() }
+    li.append(k, n, x); ul.append(li)
+  })
+  $('cColor').value = TONES[all.cast.length % TONES.length]
+}
+$('cAdd').onclick = () => {
+  const name = $('cName').value.replace(/[:：|｜]/g, '').trim()
+  if (!name) return toast('이름을 적어 줘.')
+  if (whoIs(name) || castOf(name)) return toast('이미 있는 인물이야.')
+  all.cast.push({name, color:$('cColor').value}); write(allKey, all); $('cName').value = ''; people(); changed(); toast('‘' + name + '’ 추가했어. 위쪽 버튼으로 붙이면 돼.')
+}
+$('cName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('cAdd').click() } }
+people()
 boxes(); paintHistory(); paint(); update()
 })()</script></body></html>
